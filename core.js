@@ -12,7 +12,7 @@ try{var raw=JSON.parse(localStorage.getItem('dsa2')||'{}');if(raw&&raw.ans)S=raw
 function save(){try{localStorage.setItem('dsa2',JSON.stringify(S))}catch(e){}}
 
 /* ---------- chapters ---------- */
-var CHAPS=[['c0','ศัพท์'],['cb','พื้นฐาน'],['c1','นับก้าว'],['c2','vector'],['c3','linked list'],['c4','stack'],['c5','queue'],['c6','BST'],['c7','AVL'],['c8','heap'],['c9','sorting'],['c10','แบ่งแล้วชนะ'],['c11','DP'],['c12','greedy'],['c13','graph'],['c14','MST'],['c15','ทางสั้นสุด'],['c16','สอบจำลอง']];
+var CHAPS=[['c0','ศัพท์'],['cb','พื้นฐาน'],['c1','นับก้าว'],['c2','vector'],['c3','linked list'],['c4','stack'],['c5','queue'],['c6','BST'],['c7','AVL'],['c8','heap'],['c9','sorting'],['c9h','search & hash'],['c10','แบ่งแล้วชนะ'],['c11','DP'],['c12','greedy'],['c13','graph'],['c14','MST'],['c15','ทางสั้นสุด'],['c16','สอบจำลอง']];
 var Q=W.QUIZ||{};
 Object.keys(Q).forEach(function(ch){Q[ch].forEach(function(q,i){q.id=ch+'-'+i;q.ch=ch})});
 
