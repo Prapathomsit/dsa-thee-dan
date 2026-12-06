@@ -76,7 +76,7 @@
     $('#lView').innerHTML=h2;$('#lMsg').textContent=msg;
   }
   function K(){var k=parseInt($('#lK').value,10)||1;return Math.max(1,Math.min(L.length,k))}
-  $('#lHead').addEventListener('click',function(){L.unshift(Math.floor(Math.random()*90)+10);hl=[0];msg='สร้างกล่องใหม่ ให้ next ชี้หัวเดิม แล้วย้าย head มาที่กล่องใหม่ แก้ pointer 2 ตัวโดยไม่ต้องเดินผ่าน node อื่น จึงเป็น O(1)';draw()});
+  $('#lHead').addEventListener('click',function(){L.unshift(Math.floor(Math.random()*90)+10);hl=[0];msg='สร้างกล่องใหม่ ให้ next ของมันชี้หัวเดิม ให้ prev ของหัวเดิมชี้กล่องใหม่ แล้วย้าย head มาที่กล่องใหม่ แก้ pointer 3 ตัวโดยไม่ต้องเดินผ่าน node อื่น จึงเป็น O(1) (ถ้าเป็น singly แก้แค่ 2 ตัว)';draw()});
   $('#lGo').addEventListener('click',function(){var k=K();hl=[];for(var i=0;i<k;i++)hl.push(i);msg='ต้องเดินจากหัว '+(k-1)+' ก้าวถึงตัวที่ '+k+' ส่วน array ไปได้ทันทีใน O(1) ถ้า list ยาว n การไปตัวสุดท้ายต้องเดิน n−1 ก้าว จึงเป็น O(n)';draw()});
   $('#lDel').addEventListener('click',function(){
     if(L.length<=1){msg='เหลือตัวเดียวแล้ว';draw();return}
