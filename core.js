@@ -12,7 +12,7 @@ try{var raw=JSON.parse(localStorage.getItem('dsa2')||'{}');if(raw&&raw.ans)S=raw
 function save(){try{localStorage.setItem('dsa2',JSON.stringify(S))}catch(e){}}
 
 /* ---------- chapters ---------- */
-var CHAPS=[['c0','ศัพท์'],['c1','นับก้าว'],['c2','vector'],['c3','linked list'],['c4','stack'],['c5','queue'],['c6','BST'],['c7','AVL'],['c8','heap'],['c9','sorting'],['c10','แบ่งแล้วชนะ'],['c11','DP'],['c12','greedy'],['c13','graph'],['c14','MST'],['c15','ทางสั้นสุด'],['c16','สอบจำลอง']];
+var CHAPS=[['c0','ศัพท์'],['cb','พื้นฐาน'],['c1','นับก้าว'],['c2','vector'],['c3','linked list'],['c4','stack'],['c5','queue'],['c6','BST'],['c7','AVL'],['c8','heap'],['c9','sorting'],['c10','แบ่งแล้วชนะ'],['c11','DP'],['c12','greedy'],['c13','graph'],['c14','MST'],['c15','ทางสั้นสุด'],['c16','สอบจำลอง']];
 var Q=W.QUIZ||{};
 Object.keys(Q).forEach(function(ch){Q[ch].forEach(function(q,i){q.id=ch+'-'+i;q.ch=ch})});
 
@@ -33,7 +33,7 @@ function record(q,ok){S.ans[q.id]={ok:ok};save();updateProgress()}
 (function(){
   var box=$('#navchips');if(!box)return;
   CHAPS.forEach(function(c,i){
-    var a=h('a',{href:'#'+c[0],id:'nv-'+c[0]},(i>0&&i<16?i+' ':'')+c[1]+' <small></small>');
+    var a=h('a',{href:'#'+c[0],id:'nv-'+c[0]},(/^c([1-9]|1[0-5])$/.test(c[0])?c[0].slice(1)+' ':'')+c[1]+' <small></small>');
     box.appendChild(a);
   });
 })();
@@ -104,7 +104,7 @@ $$('.quiz[data-ch]').forEach(mountChapter);
 (function(){
   var m=$('#mock');if(!m)return;
   var all=[],fills=[];
-  Object.keys(Q).forEach(function(ch){Q[ch].forEach(function(q){(q.type==='fill'?fills:all).push(q)})});
+  Object.keys(Q).forEach(function(ch){if(ch==='cb')return;Q[ch].forEach(function(q){(q.type==='fill'?fills:all).push(q)})});
   m.innerHTML='<div class="row"><label for="mN">จำนวนข้อปรนัย</label><input id="mN" type="number" min="5" max="'+all.length+'" value="30" style="width:80px"><label><input id="mPen" type="checkbox" checked> หักข้อผิด −0.5 (แบบข้อสอบ 2023)</label><button type="button" id="mStart">เริ่มสอบจำลอง</button><button type="button" class="alt" id="mMis">ทบทวนข้อที่เคยผิด (<span id="mistakeCount">0</span>)</button></div><div id="mBody"></div>';
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
   $('#mMis').addEventListener('click',function(){
@@ -115,7 +115,7 @@ $$('.quiz[data-ch]').forEach(mountChapter);
   });
   $('#mStart').addEventListener('click',function(){
     var n=Math.max(5,Math.min(all.length,parseInt($('#mN').value,10)||30)),pen=$('#mPen').checked?0.5:0;
-    var picked=shuffle(all).slice(0,n),fl=shuffle(fills);
+    var picked=shuffle(all).slice(0,n),fl=shuffle(fills).slice(0,8);
     var ans={},b=$('#mBody');b.innerHTML='';
     var secA=h('div',{class:'q'},'<h3 style="margin-top:0">Part II จำลอง · ปรนัย '+n+' ข้อ</h3>');
     picked.forEach(function(q,i){

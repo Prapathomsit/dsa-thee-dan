@@ -43,6 +43,7 @@ h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
 <div class="eyebrow">2110328 · FINAL · 8 ธ.ค. · ปรนัย + เติมคำ</div>
 <h1>DSA ทีละด่าน<br>จาก Array ไปจนถึง Dijkstra</h1>
 <p>เรียงจากง่ายไปยาก แต่ละด่านเริ่มจากปัญหาหนึ่งข้อ บอกว่าเครื่องมือใหม่แก้มันยังไง และมีข้อเสียตรงไหน ข้อเสียนั้นคือปัญหาของด่านถัดไป เนื้อหาครอบคลุมทุกหัวข้อที่ข้อสอบ DSA ออก ข้อสอบ 2023 ใช้เป็นตัวอย่างแนวข้อสอบเท่านั้น</p>
+<p>ถ้ายังไม่เคยเรียนพื้นฐานการเขียนโปรแกรม ให้เริ่มที่ "พื้นฐานที่ต้องรู้ก่อน" แล้วในด่านที่ยากให้กดเปิดกล่อง "อธิบายแบบช้า ๆ" ทำครบทุกด่านแล้วค่อยลองสอบจำลองท้ายหน้า</p>
 <div class="how"><div><b>1 · อ่านเรื่อง</b>อ่านสั้น ๆ ดูภาพ</div><div><b>2 · เล่นตัวจำลอง</b>กดปุ่มดูมันทำงานทีละก้าว</div><div><b>3 · ตอบข้อสอบ</b>ตอบก่อน แล้วค่อยดูเฉลย</div><div><b>4 · ทบทวนข้อผิด</b>ด่านสุดท้ายมีสอบจำลอง</div></div>
 </header>
 
@@ -182,6 +183,10 @@ svg text{fill:var(--ink);font-family:var(--font)}
 
 .more{font-size:14.5px;color:var(--mute);margin:14px 0 0}
 .more a{color:var(--accent)}
+details.slow{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:16px 0;background:var(--paper)}
+details.slow summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
+details.slow[open] summary{margin-bottom:6px}
+details.slow p{margin:8px 0}
 .fig{margin:16px 0}.fig svg.fg{width:100%;max-width:600px;height:auto;display:block}.fig figcaption{font-size:14.5px;color:var(--mute);margin-top:6px}.fg .nb{fill:var(--card);stroke:var(--ink);stroke-width:1.6}.fg .nb.new{stroke:var(--good);stroke-width:2.4}.fg .nb.hdr{fill:var(--soft);stroke:var(--accent);stroke-dasharray:5 3}.fg .cl{stroke:var(--ink);stroke-width:1.2}.fg .dot{fill:var(--ink)}.fg .v{font:600 15px var(--mono)}.fg .lbl{font-size:13px;fill:var(--mute)}.fg .ln{fill:none;stroke:var(--ink);stroke-width:1.6;marker-end:url(#ah-ink)}.fg .ln.new{stroke:var(--good);stroke-width:2.4;marker-end:url(#ah-good)}.fg .ln.old{stroke:var(--bad);stroke-dasharray:5 4;marker-end:url(#ah-bad)}.fg .fade .nb,.fg .fade .cl,.fg .fade .dot,.fg .ln.fade{opacity:.4}.fg .walk .nb{fill:var(--hi)}.fg .nc{fill:var(--good)}.fg .nt{font:600 12px var(--mono);fill:var(--on)}.fg .cn{fill:var(--card);stroke:var(--ink);stroke-width:1.6}.fg .cn.on,.fg .ac.on{fill:var(--hi)}.fg .ed{stroke:var(--ink);stroke-width:1.5;fill:none}.fg .ed.mst{stroke:var(--good);stroke-width:3.4}.fg .ed.off{stroke:var(--mute);stroke-dasharray:5 4}.fg .ed.gm{stroke:var(--good);stroke-width:2.2}.fg .ac{fill:var(--card);stroke:var(--ink);stroke-width:1.4}.fg .ac.new{stroke:var(--good);stroke-width:2.6}.fg .ac.empty{stroke:var(--line);stroke-dasharray:4 3}.fg .ax{stroke:var(--mute);stroke-width:1.2}.fg .ix{font:500 11px var(--mono);fill:var(--mute)}.fg .w{font:600 13px var(--mono);fill:var(--accent)}.fg .bv{font:600 12px var(--mono);fill:var(--mute)}.fg .bv.bad{fill:var(--bad)}.fg .mono{font:500 13.5px var(--mono)}.fg .sm{font-size:12px}.fg .cv{fill:none;stroke-width:2.6}.fg .s1{stroke:var(--accent)}.fg .s2{stroke:var(--good)}.fg .s3{stroke:var(--warn)}.fg .s4{stroke:var(--bad)}.fg .ln.acc{stroke:var(--accent);stroke-dasharray:4 3;marker-end:url(#ah-acc)}.fg .k1{fill:color-mix(in srgb,var(--accent) 30%,var(--card))}.fg .k2{fill:color-mix(in srgb,var(--good) 30%,var(--card))}.fg .k3{fill:color-mix(in srgb,var(--warn) 30%,var(--card))}.fg .k0{fill:none;stroke:var(--line);stroke-dasharray:4 3}.ah.acc{fill:var(--accent)}.ah.ink{fill:var(--ink)}.ah.good{fill:var(--good)}.ah.bad{fill:var(--bad)}
 .ladder b{font:600 14px/1.7 var(--mono)}
 .ladder i{display:block;height:14px;border-radius:4px;background:var(--accent);opacity:.8;margin-bottom:2px}
@@ -216,6 +221,43 @@ svg text{fill:var(--ink);font-family:var(--font)}
 </div>
 </section>
 
+
+<!-- ===== พื้นฐาน ===== -->
+<section class="ch" id="cb">
+<span class="lv">ก่อนเริ่ม</span>
+<h2>พื้นฐานที่ต้องรู้ก่อน (เคยเขียนโปรแกรมแล้วข้ามได้)</h2>
+<p class="goal">อ่านโค้ด C++ สั้น ๆ ในด่านต่อไปออก นับรอบของ loop ได้ และรู้ว่า log, recursion และ pointer คืออะไร</p>
+<h3>1. array และ index</h3>
+<pre class="code">int a[5] = {4, 8, 15, 16, 23};
+// a[0] = 4   a[1] = 8   a[4] = 23</pre>
+<p>array คือช่องเก็บข้อมูลที่เรียงติดกัน index เริ่มนับที่ 0 array ขนาด n จึงมี index 0 ถึง n − 1</p>
+<h3>2. นับรอบของ loop</h3>
+<pre class="code">for (int i = 0; i &lt; n; i++) s++;      // i = 0, 1, …, n−1 → ทำ n รอบ
+for (int i = 1; i &lt; n; i *= 2) s++;   // i = 1, 2, 4, 8, … → ทำประมาณ log₂ n รอบ
+for (i = 0; i &lt; n; i++)
+  for (j = 0; j &lt; n; j++) s++;        // ทุกรอบของ i ทำ n รอบ → n × n</pre>
+<p><b>log₂ n</b> ถามว่าต้องคูณ 2 กี่ครั้งจึงถึง n หรือหาร n ด้วย 2 กี่ครั้งจึงเหลือ 1 เช่น log₂ 8 = 3 และ log₂ 1,024 = 10 ค่านี้โตช้ามาก n เป็นล้านก็ยังแค่ประมาณ 20</p>
+<h3>3. ฟังก์ชันที่เรียกตัวเอง (recursion)</h3>
+<pre class="code">int sum(int n) {
+  if (n == 0) return 0;     // จุดหยุด
+  return n + sum(n - 1);    // เรียกตัวเองด้วยปัญหาที่เล็กลง
+}
+// sum(3) = 3 + sum(2) = 3 + 2 + sum(1) = 3 + 2 + 1 + sum(0) = 6</pre>
+<p>ทุก recursion ต้องมีจุดหยุด และทุกครั้งที่เรียกต้องเข้าใกล้จุดหยุด ไม่อย่างนั้นจะเรียกไม่จบ</p>
+<h3>4. pointer และ node</h3>
+<pre class="code">struct Node {
+  int val;      // ค่าที่เก็บ
+  Node* next;   // ที่อยู่ของ node ถัดไป (nullptr = ไม่มีแล้ว)
+};
+// p-&gt;val คือค่าใน node ที่ p ชี้   p-&gt;next คือ node ถัดไป</pre>
+<p>pointer เก็บที่อยู่ของข้อมูล ไม่ได้เก็บตัวข้อมูลเอง เหมือนกระดาษที่จดเลขที่บ้านไว้ linked list, tree และ graph ในด่านต่อไปสร้างจาก node ที่ชี้กันแบบนี้</p>
+<h3>5. container ของ C++ ที่จะเจอ</h3>
+<p><code>vector</code> (ด่าน 2), <code>list</code> (ด่าน 3), <code>stack</code> (ด่าน 4), <code>queue</code> (ด่าน 5), <code>map</code> และ <code>set</code> (ด่าน 7), <code>priority_queue</code> (ด่าน 8) แต่ละด่านอธิบายว่าข้างในทำงานยังไงและแต่ละคำสั่งใช้เวลาเท่าไร</p>
+<div class="recap"><b>จำ</b><ul><li>index เริ่มที่ 0 ตัวสุดท้ายคือ n − 1</li><li>i++ ถึง n → n รอบ · i *= 2 ถึง n → log₂ n รอบ · loop ซ้อน → คูณกัน</li><li>recursion ต้องมีจุดหยุด</li><li>p-&gt;next == nullptr แปลว่า p เป็นตัวสุดท้าย</li></ul></div>
+<p class="note">ข้อในด่านนี้ใช้ฝึกเท่านั้น ไม่ถูกสุ่มลงสอบจำลอง</p>
+<div class="quiz" data-ch="cb"></div>
+</section>
+
 <div class="part">ภาค 1 · Data Structure (โครงสร้างข้อมูล)</div>
 
 <!-- ===== ด่าน 1 ===== -->
@@ -241,6 +283,9 @@ svg text{fill:var(--ink);font-family:var(--font)}
 <div class="beat"><span class="tag i">ข้อ 2</span><div><p>นับว่ามันทำงานกี่ครั้ง loop ซ้อนให้คูณกัน loop ต่อกันให้บวกกัน ถ้ามี <code>if</code> กรอง ให้นับ "กี่ครั้งที่เงื่อนไขเป็นจริง × งานต่อครั้ง"</p></div></div>
 <div class="beat"><span class="tag i">ข้อ 3</span><div><p>ทิ้งตัวคูณคงที่กับพจน์ที่เล็กกว่า เช่น 2n+5 เหลือ n และ n(n+1)/2 เหลือ n²</p></div></div>
 <div class="demo"><h3>เล่น: นับก้าวจริงแล้วดูอัตราการโต</h3><div id="d-count"></div></div>
+<details class="slow"><summary>อธิบายแบบช้า ๆ: นับก้าวทีละบรรทัด</summary><p>ตัวอย่าง ลองนับว่า s++ ทำงานกี่ครั้ง</p><pre class="code">for (i = 0; i &lt; n; i++)      // i มี n ค่า
+  for (j = 0; j &lt; i; j++)    // ตอน i = 0 ทำ 0 รอบ, i = 1 ทำ 1 รอบ, …, i = n−1 ทำ n−1 รอบ
+    s++;</pre><p>รวม 0 + 1 + 2 + … + (n − 1) = n(n − 1)/2 = n²/2 − n/2</p><p>ขั้นสุดท้ายคือตัดส่วนที่ไม่สำคัญเมื่อ n ใหญ่ ลองแทน n = 1,000 จะได้ n²/2 = 500,000 แต่ n/2 = 500 เท่านั้น พจน์ n/2 จึงตัดทิ้งได้ ตัวคูณ 1/2 ก็ตัดทิ้งเพราะไม่เปลี่ยนรูปแบบการโต คำตอบคือ Θ(n²)</p><p>กฎที่ใช้บ่อย loop ที่ i เพิ่มทีละ 1 ถึง n ทำ n รอบ loop ที่ i คูณหรือหาร 2 ทำ log n รอบ loop ซ้อนให้คูณกัน loop ที่อยู่ต่อกันให้บวกกัน แล้วเก็บแค่พจน์ที่โตเร็วที่สุด</p></details>
 <div class="exam"><b>กับดักข้อสอบ</b> ใน method4 เงื่อนไข <code>if(i==j)</code> เป็นจริงแค่ n ครั้ง ไม่ใช่ n² ครั้ง แต่ละครั้งวน loop k อีก n รอบ รวมเป็น n×n = n² ไม่ใช่ n³ ส่วน method3 เรียกตัวเองด้วย n−3 สองครั้ง จึงโตแบบ exponential ไม่ใช่ n²</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah acc"/></marker></defs></svg><figure class="fig"><svg class="fg" viewBox="0 0 640 290" role="img" aria-label="กราฟการโตของ n, n log n, n² และ 2ⁿ"><path d="M40.0 250.0 L566.0 250.0" class="ax"/><path d="M40.0 250.0 L40.0 24.0" class="ax"/><text x="40.0" y="268.0" text-anchor="middle" class="ix">0</text><text x="170.0" y="268.0" text-anchor="middle" class="ix">5</text><text x="300.0" y="268.0" text-anchor="middle" class="ix">10</text><text x="430.0" y="268.0" text-anchor="middle" class="ix">15</text><text x="560.0" y="268.0" text-anchor="middle" class="ix">20</text><text x="32.0" y="254.0" text-anchor="end" class="ix">0</text><text x="32.0" y="199.0" text-anchor="end" class="ix">100</text><text x="32.0" y="144.0" text-anchor="end" class="ix">200</text><text x="32.0" y="89.0" text-anchor="end" class="ix">300</text><text x="32.0" y="34.0" text-anchor="end" class="ix">400</text><text x="566.0" y="284.0" text-anchor="end" class="lbl">n</text><text x="46.0" y="18.0" text-anchor="start" class="lbl">จำนวนก้าว</text><polyline points="40.0,250.0 66.0,249.4 92.0,248.9 118.0,248.3 144.0,247.8 170.0,247.2 196.0,246.7 222.0,246.2 248.0,245.6 274.0,245.1 300.0,244.5 326.0,243.9 352.0,243.4 378.0,242.8 404.0,242.3 430.0,241.8 456.0,241.2 482.0,240.7 508.0,240.1 534.0,239.6 560.0,239.0" class="cv s1"/><polyline points="66.0,250.0 92.0,248.9 118.0,247.4 144.0,245.6 170.0,243.6 196.0,241.5 222.0,239.2 248.0,236.8 274.0,234.3 300.0,231.7 326.0,229.1 352.0,226.3 378.0,223.5 404.0,220.7 430.0,217.8 456.0,214.8 482.0,211.8 508.0,208.7 534.0,205.6 560.0,202.5" class="cv s2"/><polyline points="40.0,250.0 66.0,249.4 92.0,247.8 118.0,245.1 144.0,241.2 170.0,236.2 196.0,230.2 222.0,223.1 248.0,214.8 274.0,205.4 300.0,195.0 326.0,183.4 352.0,170.8 378.0,157.1 404.0,142.2 430.0,126.2 456.0,109.2 482.0,91.0 508.0,71.8 534.0,51.4 560.0,30.0" class="cv s3"/><polyline points="40.0,249.4 66.0,248.9 92.0,247.8 118.0,245.6 144.0,241.2 170.0,232.4 196.0,214.8 222.0,179.6 248.0,109.2 264.7,30.0" class="cv s4"/><text x="572.0" y="243.0" text-anchor="start" class="lbl">n</text><text x="572.0" y="206.5" text-anchor="start" class="lbl">n log n</text><text x="572.0" y="34.0" text-anchor="start" class="lbl">n²</text><text x="272.7" y="34.0" text-anchor="start" class="lbl">2ⁿ</text></svg><figcaption>ที่ n = 20 n log n ≈ 86 และ n² = 400 ส่วน 2ⁿ ทะลุ 400 ตั้งแต่ n = 9 (2⁹ = 512) และที่ n = 20 จะเป็น 1,048,576</figcaption></figure>
 <p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/analysis-algorithms-big-o-analysis/" target="_blank" rel="noopener">Big-O analysis</a> · <a href="https://www.geeksforgeeks.org/dsa/types-of-asymptotic-notations-in-complexity-analysis-of-algorithms/" target="_blank" rel="noopener">O, Ω, Θ</a></p>
@@ -346,6 +391,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag p">ปัญหา</span><div><p>ถ้าข้อมูลเข้ามาแบบเรียงแล้ว BST ธรรมดาจะเอียงไปข้างเดียว และค้นหาช้าเป็น O(n)</p></div></div>
 <div class="beat"><span class="tag s">ทางแก้</span><div><p><b>AVL</b> คือ BST ที่เพิ่มกฎว่า ที่<b>ทุก node</b> ความสูงของต้นซ้ายกับต้นขวาต่างกันไม่เกิน 1 ตัวเลขใต้ node คือ <b>balance value = สูงซ้าย − สูงขวา</b> ซึ่งต้องเป็น −1, 0 หรือ +1 ถ้าใส่ข้อมูลแล้วผิดกฎ ให้ <b>หมุน (rotation)</b> จนกลับมาสมดุล ต้นไม้หลังหมุนยังเป็น BST</p><p>นับความสูงแบบนี้ ต้นว่างสูง 0 node เดียวสูง 1 (ข้อสอบถามความสูง ไม่ใช่จำนวน node)</p></div></div>
 <div class="beat"><span class="tag i">หมุน 4 แบบ</span><div><p>เสียสมดุลที่ node X แล้วดูว่าล้นไปทางไหน: <b>ซ้าย-ซ้าย</b> → หมุนขวาที่ X · <b>ขวา-ขวา</b> → หมุนซ้ายที่ X · <b>ซ้าย-ขวา</b> → หมุนซ้ายที่ลูกซ้ายก่อน แล้วหมุนขวาที่ X · <b>ขวา-ซ้าย</b> → หมุนขวาที่ลูกขวาก่อน แล้วหมุนซ้ายที่ X</p></div></div>
+<details class="slow"><summary>อธิบายแบบช้า ๆ: หาความสูง balance และชนิดการหมุน</summary><p>ตัวอย่าง ใส่ 30, 20, 10 ลง BST จะได้ 30 → ซ้าย 20 → ซ้าย 10</p><p><b>ขั้นที่ 1 หาความสูงจากล่างขึ้นบน</b> ใบสูง 1 ส่วน node อื่นสูง 1 + ความสูงของลูกที่สูงกว่า (ลูกที่ไม่มีนับเป็น 0) ได้ 10 สูง 1, 20 สูง 2 และ 30 สูง 3</p><p><b>ขั้นที่ 2 หา balance</b> = สูงซ้าย − สูงขวา ได้ 10 เป็น 0, 20 เป็น 1 − 0 = +1 และ 30 เป็น 2 − 0 = +2 ซึ่งเกิน 1 จึงต้องแก้ที่ 30</p><p><b>ขั้นที่ 3 ดูทางจาก node ที่เสียสมดุลไปหาค่าที่เพิ่งใส่ สองก้าวแรก</b> จาก 30 ไป 20 คือซ้าย จาก 20 ไป 10 คือซ้าย จึงเป็น LL ให้หมุนขวาที่ 30 ถ้าทางเป็นซ้ายแล้วขวา (LR) ให้หมุนซ้ายที่ลูกก่อน แล้วหมุนขวาที่ node นั้น</p><p><b>ขั้นที่ 4 ตรวจ</b> หลังหมุนได้ 20 เป็นราก มี 10 ซ้ายและ 30 ขวา ทุก node balance เป็น 0 และยังเป็น BST</p></details>
 <div class="demo"><h3>เล่น: ใส่ 1,2,3,4,5 เทียบ BST ธรรมดากับ AVL (ตัวเลขแดง = เสียสมดุล)</h3><div id="d-avl"></div></div>
 <div class="beat"><span class="tag c">ราคา</span><div><p>ต้องเก็บความสูงเพิ่มในทุก node และเสียเวลาหมุน แลกกับการใส่ ค้นหา และลบใน O(log n) <b>ทุกกรณี</b> ไม่ว่าข้อมูลจะเข้ามาลำดับไหน</p></div></div>
 <h3>map และ set (ข้อ 5.2, 5.3)</h3>
@@ -407,6 +453,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag i">เริ่มต้น</span><div><p><b>Brute force</b> คือลองทุกคำตอบที่เป็นไปได้ ถ้าลองครบก็ได้คำตอบถูกแน่นอน แต่จำนวนคำตอบที่ต้องลองมักโตเร็วมาก เช่น เลือก subset จากของ n ชิ้นได้ 2ⁿ แบบ แค่ n = 40 ก็เกินล้านล้านแบบแล้ว</p></div></div>
 <div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Divide and Conquer</b> มี 3 ขั้น (1) แบ่งปัญหาเป็นก้อนเล็ก (2) แก้แต่ละก้อนแยกกัน โดยก้อนไม่ซ้อนทับกัน (3) รวมคำตอบ merge sort เป็นตัวอย่างหนึ่ง อีกตัวอย่างคือ closest pair ที่แบ่งจุดเป็นซ้ายกับขวา หาคู่ใกล้สุดในแต่ละข้าง <b>แล้วต้องตรวจคู่ที่ข้ามเส้นแบ่งด้วย</b> เพราะคู่ที่ใกล้สุดอาจคร่อมเส้น</p></div></div>
 <div class="beat"><span class="tag i">สูตร</span><div><p>เวลาของ D&amp;C เขียนได้เป็น <code>T(n) = a·T(n/b) + f(n)</code> หมายถึงแบ่งเป็น a ก้อน ก้อนละ n/b แล้วใช้เวลา f(n) ในการรวม <b>Master Theorem</b> เทียบ <code>n^(log<sub>b</sub> a)</code> (งานรวมของใบชั้นล่างสุด) กับ <code>f(n)</code> (งานของชั้นบนสุด) คำตอบคือ<b>ตัวที่โตเร็วกว่า</b> ถ้าโตเท่ากัน คำตอบคือตัวนั้นคูณ log n</p></div></div>
+<details class="slow"><summary>อธิบายแบบช้า ๆ: ใช้ Master Theorem ทีละขั้น</summary><p><b>ขั้นที่ 1</b> อ่าน a, b และ f(n) จาก T(n) = a·T(n/b) + f(n)<br><b>ขั้นที่ 2</b> หา log<sub>b</sub> a คือ b ยกกำลังเท่าไรได้ a เช่น a = 4, b = 2 ได้ 2 เพราะ 2² = 4<br><b>ขั้นที่ 3</b> เทียบเลขชี้กำลัง ถ้า f(n) = nᵏ แล้ว k น้อยกว่า log<sub>b</sub> a ตอบ n^(log<sub>b</sub> a) ถ้าเท่ากันตอบ nᵏ log n ถ้า k มากกว่าตอบ f(n)</p><div class="scroll"><table><tr><th>T(n)</th><th>a, b</th><th>log<sub>b</sub> a</th><th>f(n)</th><th>เทียบ</th><th>คำตอบ</th></tr><tr><td>2T(n/2) + n</td><td>2, 2</td><td>1</td><td>n¹</td><td>เท่ากัน</td><td>Θ(n log n)</td></tr><tr><td>4T(n/2) + n</td><td>4, 2</td><td>2</td><td>n¹</td><td>2 &gt; 1</td><td>Θ(n²)</td></tr><tr><td>2T(n/2) + n²</td><td>2, 2</td><td>1</td><td>n²</td><td>1 &lt; 2</td><td>Θ(n²)</td></tr><tr><td>T(n/2) + 1</td><td>1, 2</td><td>0</td><td>n⁰ = 1</td><td>เท่ากัน</td><td>Θ(log n)</td></tr></table></div><p>log<sub>b</sub> 1 = 0 เสมอ เพราะอะไรยกกำลัง 0 ก็ได้ 1</p></details>
 <div class="demo"><h3>เล่น: ตัวคำนวณ Master Theorem (f(n) = n^k)</h3><div id="d-master"></div></div>
 <h3>Recursion tree: วาดต้นไม้ของการเรียก function</h3>
 <p>การเรียก function หนึ่งครั้งคือหนึ่ง node ลูกของ node คือการเรียกที่ function นั้นทำต่อ function ข้างล่างเรียกตัวเอง 2 ครั้งด้วย n/2 ถ้า n เป็นเลขคู่ เรียก 1 ครั้งด้วย n−1 ถ้าเป็นเลขคี่ และหยุดเมื่อ n = 0 (ไม่มีลูก) <b>ข้อสอบ Part I ข้อ 3 ให้ test(10) แล้วให้วาดต้นไม้แบบนี้</b></p>
@@ -431,6 +478,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag p">ปัญหา</span><div><p>ถ้าคำนวณ F(n)=F(n−1)+F(n−2) ด้วยการเรียกซ้ำตรง ๆ F(5) ต้องคำนวณ F(3) สองรอบ และแต่ละรอบก็คำนวณ F(2), F(1) ซ้ำอีก เวลาจึงโตแบบ exponential สาเหตุคือปัญหาย่อยซ้อนทับกัน ต่างจาก merge sort ที่แต่ละก้อนไม่ซ้ำกัน</p></div></div>
 <div class="demo"><h3>เล่น: เรียกซ้ำตรง ๆ vs จดโน้ต</h3><div id="d-fib"></div></div>
 <div class="beat"><span class="tag s">ทางแก้</span><div><p><b>DP</b> คำนวณปัญหาย่อยแต่ละอันครั้งเดียว จดคำตอบลงตาราง แล้วหยิบมาใช้ซ้ำ ใช้ได้เมื่อ (1) ปัญหาย่อย <b>ซ้อนทับกัน</b> และ (2) มี <b>Optimal Substructure</b> คือคำตอบที่ดีสุดของปัญหาใหญ่ประกอบจากคำตอบที่ดีสุดของปัญหาย่อย ทำได้สองแบบ คือ memoization (จดคำตอบระหว่างเรียกซ้ำ) หรือกรอกตารางจากปัญหาเล็กไปใหญ่</p></div></div>
+<details class="slow"><summary>อธิบายแบบช้า ๆ: คิดโจทย์ DP ใน 4 ขั้น</summary><p>ตัวอย่าง นับเส้นทางในตาราง 3 × 3 เดินได้แค่ขวาหรือลง</p><p><b>ขั้นที่ 1 บอกความหมายของ dp เป็นประโยค</b> dp[r][c] = จำนวนเส้นทางจากมุมซ้ายบนมาถึงช่อง (r, c)<br><b>ขั้นที่ 2 หาสูตร</b> จะมาถึง (r, c) ได้จากช่องบนหรือช่องซ้ายเท่านั้น dp[r][c] = dp[r−1][c] + dp[r][c−1]<br><b>ขั้นที่ 3 จุดเริ่ม</b> dp[0][0] = 1 แถวแรกและคอลัมน์แรกเป็น 1 (มีทางเดียว) ช่องที่มีสิ่งกีดขวางเป็น 0<br><b>ขั้นที่ 4 ลำดับการกรอกและคำตอบ</b> กรอกทีละแถวจากบนลงล่าง ซ้ายไปขวา คำตอบอยู่ที่มุมขวาล่าง</p><table style="width:auto"><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>2</td><td>3</td></tr><tr><td>1</td><td>3</td><td class="ch">6</td></tr></table><p>ช่อง 2 = บน 1 + ซ้าย 1 ช่อง 3 = บน 1 + ซ้าย 2 และมุมขวาล่าง = 3 + 3 = 6 โจทย์ DP อื่นใช้ 4 ขั้นเดียวกัน ต่างกันแค่ความหมายของ dp</p></details>
 <h3>ตัวอย่างที่ข้อสอบชอบ</h3>
 <h3 style="font-size:15px;color:var(--accent)">1) นับเส้นทางในตารางที่มีสิ่งกีดขวาง (ข้อ 5.53)</h3>
 <div class="demo"><div id="d-grid"></div></div>
@@ -508,6 +556,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="demo"><h3>เล่น: Dijkstra ทีละรอบ</h3><div id="d-dij"></div></div>
 <div class="beat"><span class="tag c">ข้อเสีย</span><div><p><b>Dijkstra ใช้กับเส้นน้ำหนักลบไม่ได้</b> เช่น S→A 2, S→B 3, B→A −2 Dijkstra ปิด A ที่ระยะ 2 ก่อน แต่ทาง S→B→A ยาว 3−2 = 1 ซึ่งสั้นกว่า และเพราะปิด A ไปแล้ว Dijkstra จึงไม่แก้ค่าให้</p></div></div>
 <div class="beat"><span class="tag s">ทางแก้ 2</span><div><p><b>Bellman-Ford</b> ไม่เลือกปมใดเป็นพิเศษ แต่ relax <b>ทุกเส้น</b> ในทุกรอบ D(k, v) คือระยะสั้นสุดไป v ที่ใช้เส้น <b>ไม่เกิน k เส้น</b> <b>แถว k คำนวณจากแถว k−1 เท่านั้น</b> ห้ามใช้ค่าที่เพิ่ง update ในแถวเดียวกัน หยุดเมื่อแถวใหม่เหมือนแถวก่อน Bellman-Ford รับเส้นลบได้และตรวจ cycle ลบได้ แต่ช้ากว่า Dijkstra (O(VE))</p></div></div>
+<details class="slow"><summary>อธิบายแบบช้า ๆ: กรอกตาราง Bellman-Ford แถว 1 และ 2</summary><p>เส้นของ graph นี้ S→A 10, S→B 5, A→B −11, A→C 10, C→B −22, C→E 10, E→B −33, B→D 20, E→D 20</p><p>สูตร D(k, v) = ค่าที่น้อยที่สุดระหว่าง D(k−1, v) กับ D(k−1, u) + น้ำหนักของเส้น u→v ทุกเส้นที่เข้า v <b>ใช้แต่ค่าของแถว k−1</b></p><p><b>แถว 1</b> มีแค่ S ที่ระยะไม่ใช่ ∞ จึงได้ A = 0 + 10 = 10, B = 0 + 5 = 5 ส่วน C, D, E ยังเป็น ∞</p><p><b>แถว 2</b> A = 10 (มีเส้นเข้า A จาก S เท่านั้น) B = min(5, A 10 − 11) = −1 C = A 10 + 10 = 20 D = B 5 + 20 = 25 (ใช้ B ของแถว 1 คือ 5 ไม่ใช่ −1 ที่เพิ่งได้) E = ∞ (C ในแถว 1 ยังเป็น ∞)</p><div class="scroll"><table style="width:auto"><tr><th>k</th><th>S</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><td>0</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td>1</td><td>0</td><td>10</td><td>5</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td>2</td><td>0</td><td>10</td><td>−1</td><td>20</td><td>25</td><td>∞</td></tr></table></div><p>ลองกรอกแถว 3 ถึง 5 เองในตัวจำลองข้างล่าง แล้วกดดูเฉลย</p></details>
 <div class="demo"><h3>เล่น: graph ข้อสอบ Part I ข้อ 4 · ลองคิดแถวก่อน แล้วกดดูเฉลย</h3><div id="d-bf"></div><p class="note">ตรวจคำตอบ ทางสั้นสุดไป B คือ S→A→C→E→B = 10+10+10−33 = −3 และทางไป D ยาว −3+20 = 17</p></div>
 <div class="beat"><span class="tag s">ทางแก้ 3</span><div><p><b>Floyd-Warshall</b> หาทางสั้นสุดของ <b>ทุกคู่ปม</b> เริ่มจากตารางของเส้นตรง แล้วลองอ้อมผ่านปม k ทีละปม ใช้เวลา O(V³) ถ้าช่องบน <b>เส้นทแยง</b> ของ matrix ติดลบ (D[i][i] &lt; 0) แปลว่ามี cycle ลบ</p></div></div>
 <div class="demo"><h3>เล่น: Floyd-Warshall กับ cycle ลบ</h3><div id="d-floyd"></div></div>
