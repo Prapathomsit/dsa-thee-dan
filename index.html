@@ -48,7 +48,7 @@ h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
 <div class="how"><div><b>1 · อ่านเรื่อง</b>อ่านสั้น ๆ ดูภาพ</div><div><b>2 · เล่นตัวจำลอง</b>กดปุ่มดูมันทำงานทีละก้าว</div><div><b>3 · ตอบข้อสอบ</b>ตอบก่อน แล้วค่อยดูเฉลย</div><div><b>4 · ทบทวนข้อผิด</b>ด่านสุดท้ายมีสอบจำลอง</div></div>
 </header>
 
-<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div></div><div id="navchips"></div></div></nav>
+<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div><span id="online" class="online" role="status" aria-live="off" hidden></span></div><div id="navchips"></div></div></nav>
 
 <main>
 <style>
@@ -201,7 +201,14 @@ input[type=range]{height:32px}
   section.ch{padding:16px 14px}
   section.ch>h2{font-size:21px}
 }
-@media (max-height:500px) and (orientation:landscape){.prog{display:none}}
+@media (max-height:500px) and (orientation:landscape){#ptext,.pbar{display:none}.prog{justify-content:flex-end;margin-bottom:2px}}
+/* online counter, top right of the sticky bar */
+.online{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;white-space:nowrap}
+.online[hidden]{display:none}
+.online i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 60%,transparent);animation:pulse 2s infinite}
+.online b{font-weight:700}
+@keyframes pulse{70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (max-width:420px){.online{font-size:12px;padding:2px 8px}}
 
 details.slow{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:16px 0;background:var(--paper)}
 details.slow summary{cursor:pointer;font-weight:600;color:var(--accent);padding:4px 0}
@@ -742,5 +749,6 @@ void knapsack(int step, int sumP, int sumW) {
 <script src="demos1.js"></script>
 <script src="demos2.js"></script>
 <script src="demos3.js"></script>
+<script src="presence.js"></script>
 </body>
 </html>
