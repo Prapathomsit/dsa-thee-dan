@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA ทีละด่าน</title>
+<meta name="description" content="เตรียมสอบ Data Structure และ Algorithm ทีละด่าน เรียงจากง่ายไปยาก มีตัวจำลองและข้อสอบปรนัย/เติมคำ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout idea: สมุดกระดาษกราฟ เดินทีละด่าน แต่ละด่านเป็นการ์ดเรื่องเล่า → ตัวจำลอง → ข้อสอบ */
+:root{--paper:#f2f5fa;--card:#ffffff;--ink:#14213d;--mute:#51607a;--line:#cbd5e4;--accent:#2b59c3;--hi:#ffe27a;--good:#1b7f56;--bad:#c0392b;--warn:#a65f00;--soft:#e6edfb;--on:#ffffff;--grid:rgba(43,89,195,.07);--font:'IBM Plex Sans Thai',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0e1523;--card:#161f31;--ink:#e6edf7;--mute:#9fb0cb;--line:#2b3a55;--accent:#8aa9ff;--hi:#5c4a00;--good:#4fd09a;--bad:#ff8b7b;--warn:#f0b35a;--soft:#1d2a47;--on:#0e1523;--grid:rgba(138,169,255,.07);color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0e1523;--card:#161f31;--ink:#e6edf7;--mute:#9fb0cb;--line:#2b3a55;--accent:#8aa9ff;--hi:#5c4a00;--good:#4fd09a;--bad:#ff8b7b;--warn:#f0b35a;--soft:#1d2a47;--on:#0e1523;--grid:rgba(138,169,255,.07);color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:400 16px/1.7 var(--font)}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header id="top">
+<style>
+#top{max-width:940px;margin:0 auto;padding:26px 16px 10px}
+.eyebrow{font:500 13px var(--mono);color:var(--accent);letter-spacing:.04em}
+#top h1{font-size:clamp(26px,5vw,38px);font-weight:700;margin-top:6px}
+#top p{color:var(--mute);margin:10px 0 0;max-width:64ch}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.how div{border-left:3px solid var(--accent);padding:2px 10px;font-size:14.5px;line-height:1.5}
+.how b{display:block;color:var(--accent);font:600 13px var(--mono);margin-bottom:2px}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .in{max-width:940px;margin:0 auto;padding:8px 16px 6px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.pbar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+#pfill{height:100%;width:0;background:var(--good);transition:width .3s}
+#navchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#navchips a{flex:none;padding:4px 11px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--card)}
+#navchips a small{color:var(--mute);margin-left:3px}
+#navchips a.done{border-color:var(--good)}
+#navchips a:hover,#navchips a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+</style>
+<div class="eyebrow">2110328 · FINAL · 8 ธ.ค. · ปรนัย + เติมคำ</div>
+<h1>DSA ทีละด่าน<br>จาก Array ไปจนถึง Dijkstra</h1>
+<p>เรียงจากง่ายไปยาก แต่ละด่านเล่าว่า "ปัญหาคืออะไร → เครื่องมือใหม่แก้ยังไง → มันมีข้อเสียอะไร → จึงต้องมีด่านต่อไป" เนื้อหาครอบคลุมหัวข้อที่ข้อสอบ DSA ออกทั้งหมด ข้อสอบ 2023 ใช้เป็นตัวอย่างแนวข้อสอบเท่านั้น</p>
+<div class="how"><div><b>1 · อ่านเรื่อง</b>อ่านสั้น ๆ ดูภาพ</div><div><b>2 · เล่นตัวจำลอง</b>กดปุ่มดูมันทำงานทีละก้าว</div><div><b>3 · ตอบข้อสอบ</b>ตอบก่อน แล้วค่อยดูเฉลย</div><div><b>4 · ทบทวนข้อผิด</b>ด่านสุดท้ายมีสอบจำลอง</div></div>
+</header>
+
+<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div></div><div id="navchips"></div></div></nav>
+
+<main>
+<style>
+main{max-width:940px;margin:0 auto;padding:6px 16px 90px;display:flex;flex-direction:column;gap:26px}
+section.ch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 18px}
+.part{font:600 13px var(--mono);color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:4px;margin:10px 0 -8px;letter-spacing:.03em}
+.lv{display:inline-block;font:600 12px var(--mono);color:var(--on);background:var(--accent);padding:2px 10px;border-radius:99px}
+section.ch>h2{font-size:24px;font-weight:700;margin:8px 0 4px}
+.goal{color:var(--mute);margin:0 0 14px}
+.beat{display:grid;grid-template-columns:76px 1fr;gap:12px;margin:12px 0;align-items:start}
+.beat>div p{margin:0 0 6px}
+.tag{display:inline-block;text-align:center;font:600 12.5px var(--font);padding:2px 0;border-radius:6px;color:var(--on);width:100%}
+.tag.p{background:var(--bad)}.tag.s{background:var(--good)}.tag.c{background:var(--warn)}.tag.i{background:var(--accent)}
+@media (max-width:520px){.beat{grid-template-columns:1fr;gap:4px}.tag{width:auto;padding:2px 12px;justify-self:start}}
+h3{font-size:17px;font-weight:600;margin:20px 0 8px}
+.recap{background:var(--soft);border-radius:8px;padding:12px 14px;margin:16px 0}
+.recap b{display:block;margin-bottom:4px}
+.recap ul{margin:0;padding-left:20px}
+.exam{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--card));padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--paper);min-width:0}
+.box h4{font-size:16px;margin:0 0 6px}
+.box p{margin:6px 0}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{background:var(--soft);padding:0 5px;border-radius:4px}
+pre.code{background:var(--soft);padding:10px 12px;border-radius:8px;overflow-x:auto;font:500 14px/1.5 var(--mono);margin:8px 0}
+.hi{background:var(--hi);padding:1px 8px;border-radius:4px;font-weight:600}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+th{background:var(--paper);font-weight:600}
+td.ch{background:var(--hi);font-weight:700}
+td.neg{background:var(--bad);color:var(--on)}
+.scroll{overflow-x:auto}
+button{font:500 14px var(--font);padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=number],select{font:400 16px var(--mono);padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
+input[type=range]{accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:14.5px;color:var(--mute);border-left:3px solid var(--accent);padding-left:10px;margin:10px 0}
+.msg{margin:8px 0 0;min-height:1.6em;font-size:15px}
+.demo{border:1px dashed var(--accent);border-radius:10px;padding:14px;margin:16px 0}
+.demo>h3{margin:0 0 10px;font-size:16px;color:var(--accent)}
+svg text{fill:var(--ink);font-family:var(--font)}
+/* vector / queue cells */
+.cells{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.cell{position:relative;min-width:50px;padding:8px 6px 18px;border:2px solid var(--ink);border-radius:6px;text-align:center;background:var(--card);font:600 15px var(--mono)}
+.cell small{position:absolute;bottom:1px;left:0;right:0;font:400 10.5px var(--mono);color:var(--mute)}
+.cell.empty{border-style:dashed;color:var(--mute);border-color:var(--line);font-weight:400}
+.cell.itm{outline:3px solid var(--accent)}
+.cell em{position:absolute;top:-10px;right:-2px;background:var(--accent);color:var(--on);font:600 11px var(--mono);padding:0 5px;border-radius:4px;font-style:normal}
+.vhead{font:500 14px var(--mono);margin-top:10px}
+.vit{margin:4px 0;font-weight:500}.vit.good{color:var(--good)}.vit.bad{color:var(--bad)}
+/* linked list */
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:12px 0;font-family:var(--mono)}
+.nd2{min-width:42px;text-align:center;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--card);font-weight:600}
+.nd2.on{background:var(--hi)}
+.hd{color:var(--mute);font-size:13px}
+.ar{color:var(--accent);font-weight:700}
+/* stack */
+.stk{display:flex;flex-direction:column;gap:3px;margin:10px 0;max-width:180px}
+.plate{padding:6px 10px;border:2px solid var(--ink);border-radius:6px;background:var(--card);font:600 14px var(--mono);text-align:center}
+.plate.top{background:var(--hi)}.plate.ghost{border-style:dashed;color:var(--mute);border-color:var(--line);font-weight:400}
+#bView .pd{color:var(--mute)}#bView .cur{background:var(--hi);border-radius:3px;padding:0 2px}
+/* trees & graphs */
+.tsvg{width:100%;height:auto;max-height:300px}
+.tsvg .e{stroke:var(--ink);stroke-width:1.4}
+.tsvg .n{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.tsvg .n.bad{stroke:var(--bad);stroke-width:2.6}
+.tsvg .n.hl{fill:var(--hi)}
+.tsvg .k{font:600 14px var(--font);text-anchor:middle}
+.tsvg .bv{font:500 11px var(--mono);text-anchor:middle;fill:var(--mute)}
+.tsvg .bv.bad{fill:var(--bad);font-weight:700}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.pair .box{overflow-x:auto}
+.enum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.gsvg{width:100%;max-width:560px;height:auto}
+.gsvg .ed{stroke:var(--ink);stroke-width:1.6;fill:none}
+.gsvg .ed.ok{stroke:var(--good);stroke-width:3.4}
+.gsvg .ed.no{stroke:var(--bad);stroke-width:2.6;stroke-dasharray:5 4}
+.gsvg .nd{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.gsvg .nd.done{fill:var(--good);stroke:var(--good)}
+.gsvg .nd.on{fill:var(--hi)}
+.gsvg .nd.wait{fill:var(--soft);stroke:var(--accent)}
+.gsvg .w{font:600 13px var(--mono);text-anchor:middle;fill:var(--accent)}
+.gsvg .nm{font:600 15px var(--font);text-anchor:middle}
+.gsvg .nd.done+.nm{fill:var(--on)}
+.gsvg .sb{font:500 12px var(--mono);text-anchor:middle;fill:var(--mute)}
+.actb{fill:var(--soft);stroke:var(--ink);stroke-width:1}.actb.pk{fill:var(--good);fill-opacity:.35;stroke:var(--good);stroke-width:2}
+.logbox{margin:10px 0 0;padding-left:20px;font-size:14.5px}
+.rt,.rt ul{list-style:none;margin:0;padding-left:22px;position:relative}
+.rt{padding-left:0}
+.rt li{margin:2px 0}
+.rt ul::before{content:"";position:absolute;left:8px;top:0;bottom:12px;border-left:1.5px solid var(--line)}
+.rt li>span{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font:500 13px var(--mono)}
+.rt li>span.z{color:var(--mute);border-style:dashed}
+/* sort bars */
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:12px 0}
+.bar2{flex:1;max-width:56px;background:var(--accent);opacity:.55;border-radius:5px 5px 0 0;display:flex;align-items:flex-start;justify-content:center;color:var(--ink);font:600 14px var(--mono);padding-top:3px;min-width:22px}
+.bar2.hi{opacity:1;background:var(--warn);color:var(--on)}.bar2.dn{opacity:1;background:var(--good);color:var(--on)}
+/* dp grid */
+.gridv{display:inline-block}
+.grow{display:flex;gap:4px;margin-bottom:4px}
+.gc{width:56px;height:46px;padding:0;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:600 15px var(--mono)}
+.gc.x{background:var(--bad);color:var(--on);border-color:var(--bad)}
+/* quiz */
+.quiz{margin-top:22px;border-top:2px solid var(--line);padding-top:14px}
+.qhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}
+.qhead span{color:var(--mute);font-size:14px}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:var(--paper)}
+.qn{font:600 12.5px var(--mono);color:var(--accent);margin-bottom:4px}
+.src{font:500 11.5px var(--font);background:var(--soft);padding:1px 8px;border-radius:99px;color:var(--mute);margin-left:6px}
+.qt{margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);font:400 15px/1.5 var(--font);padding:8px 10px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .lt{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--mute);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card));opacity:1}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card));opacity:1}
+.opt.picked{border-color:var(--accent);background:var(--soft)}
+.opt:disabled{opacity:.9;color:var(--ink)}
+.fb{display:none;margin-top:8px;padding:8px 10px;border-radius:8px;font-size:15px}
+.fb.show{display:block}.fb.good{background:color-mix(in srgb,var(--good) 14%,var(--card));border-left:4px solid var(--good)}.fb.bad{background:color-mix(in srgb,var(--bad) 12%,var(--card));border-left:4px solid var(--bad)}
+.q.result{background:var(--soft)}
+/* glossary */
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.gl div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper);font-size:15px}
+.gl b{display:block;color:var(--accent);font-family:var(--mono);font-size:14px}
+.ladder{display:flex;flex-direction:column;gap:6px;margin:10px 0;padding:0;list-style:none}
+.ladder li{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:15px}
+.ladder b{font:600 14px var(--mono)}
+.ladder i{display:block;height:14px;border-radius:4px;background:var(--accent);opacity:.8;margin-bottom:2px}
+</style>
+
+<!-- ===== ศัพท์ ===== -->
+<section class="ch" id="c0">
+<span class="lv">ด่าน 0</span>
+<h2>ศัพท์ที่จะเจอ (อ่านผ่าน ๆ พอ)</h2>
+<p class="goal">คำที่เห็นแล้วงง ส่วนใหญ่มาจากไม่กี่คำนี้ ย้อนกลับมาดูได้ทุกเมื่อ</p>
+<div class="gl">
+<div><b>n</b>จำนวนข้อมูลทั้งหมด เช่น มี 1,000 ชื่อ n = 1,000</div>
+<div><b>ก้าว (step)</b>งานเล็ก ๆ หนึ่งอย่าง เช่น เปรียบเทียบสองค่า หรือบวกหนึ่งครั้ง</div>
+<div><b>O, Ω, Θ</b>วัดว่าจำนวนก้าวโตตาม n แบบไหน O = เพดาน (ไม่ช้าไปกว่านี้) Ω = พื้น (ไม่เร็วไปกว่านี้) Θ = ตรงเป๊ะ</div>
+<div><b>แย่สุด / ดีสุด / เฉลี่ย</b>แย่สุด (worst) คือกรณีที่ข้อมูลหน้าตาแย่สุดสำหรับวิธีนั้น</div>
+<div><b>index / ช่อง</b>เลขที่ของช่องใน array เริ่มนับที่ 0</div>
+<div><b>pointer</b>ตัวเก็บ "ที่อยู่" ของข้อมูลอื่น เหมือนกระดาษจดเลขที่บ้าน</div>
+<div><b>node (โหนด/ปม)</b>กล่องหนึ่งใบ เก็บค่า และอาจมี pointer ไปหากล่องอื่น</div>
+<div><b>iterator</b>ตัวชี้ตำแหน่งใน container ของ STL ใช้ไล่ดูข้อมูล</div>
+<div><b>valid / invalid</b>iterator ที่ยังชี้ถูกที่ = valid ถ้าชี้ที่ที่ข้อมูลหายไปแล้ว = invalid (ใช้ต่อไม่ได้)</div>
+<div><b>push / pop</b>push = ใส่ pop = เอาออก</div>
+<div><b>LIFO / FIFO</b>เข้าทีหลังออกก่อน (stack) / เข้าก่อนออกก่อน (queue)</div>
+<div><b>root / leaf / child</b>รากของต้นไม้ (บนสุด) / ใบ (ไม่มีลูก) / ลูกของโหนด</div>
+<div><b>height (ความสูง)</b>จำนวนชั้นของต้นไม้ ต้นว่าง = 0, โหนดเดียว = 1</div>
+<div><b>traversal</b>การเดินไปเยี่ยมทุกโหนดตามลำดับที่กำหนด</div>
+<div><b>stable (เสถียร)</b>ตอนเรียงลำดับ ตัวที่ค่าเท่ากันยังอยู่ลำดับเดิม</div>
+<div><b>recursion</b>ฟังก์ชันเรียกตัวเอง (กับปัญหาที่เล็กลง)</div>
+<div><b>subproblem</b>ปัญหาย่อย: เวอร์ชันเล็กของปัญหาเดิม</div>
+<div><b>vertex / edge</b>ปม และเส้นเชื่อมในกราฟ (weight = น้ำหนักบนเส้น, directed = มีทิศ)</div>
+<div><b>cycle</b>เดินออกจากปมหนึ่งแล้ววนกลับมาปมเดิมได้</div>
+<div><b>relax</b>ลองปรับระยะทางของปมให้ดีขึ้นผ่านเส้นหนึ่ง (ใช้ใน Dijkstra / Bellman-Ford)</div>
+</div>
+</section>
+
+<div class="part">ภาค 1 · Data Structure (โครงสร้างข้อมูล)</div>
+
+<!-- ===== ด่าน 1 ===== -->
+<section class="ch" id="c1">
+<span class="lv">ด่าน 1</span>
+<h2>นับก้าว: ไม้บรรทัดวัดความช้า</h2>
+<p class="goal">ก่อนเรียนเครื่องมือใด ต้องมีไม้บรรทัดก่อน หลังจบด่านนี้ ตอบ O/Ω/Θ และข้อ Part I ข้อ 1 ได้</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>มีสมุดโทรศัพท์ 1,000,000 ชื่อ ต้องหาชื่อหนึ่ง วิธี A เปิดทีละหน้าจากหน้าแรก (แย่สุด 1,000,000 ก้าว) วิธี B เปิดกลางเล่ม ดูว่าชื่ออยู่ก่อนหรือหลัง แล้วทิ้งครึ่งที่ไม่ใช่ ทำซ้ำ (ประมาณ 20 ก้าว) แล้วจะบอกได้ไงว่าวิธีไหนดีกว่า โดยไม่ต้องรอจับเวลา?</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>นับจำนวนก้าว แล้วดูว่ามันโตตาม n ยังไง</b> ไม่สนวินาที (เครื่องแต่ละเครื่องไม่เท่ากัน) ไม่สนตัวคูณ ไม่สนพจน์เล็ก ๆ สนแค่ "ตอน n ใหญ่มาก ตัวไหนโตเร็วสุด"</p></div></div>
+<h3>บันไดความเร็ว (ท่องให้ขึ้นใจ)</h3>
+<ul class="ladder">
+<li><b>1</b><span><i style="width:3%"></i>ก้าวเดียว ไม่ขึ้นกับ n</span></li>
+<li><b>log n</b><span><i style="width:8%"></i>ทิ้งครึ่งหนึ่งทุกก้าว (binary search)</span></li>
+<li><b>n</b><span><i style="width:30%"></i>ไล่ดูทีละตัว</span></li>
+<li><b>n log n</b><span><i style="width:40%"></i>เรียงลำดับแบบดี (merge sort)</span></li>
+<li><b>n²</b><span><i style="width:65%"></i>ลูปซ้อนสองชั้น</span></li>
+<li><b>n³</b><span><i style="width:85%"></i>ลูปซ้อนสามชั้น</span></li>
+<li><b>2ⁿ</b><span><i style="width:100%;background:var(--bad)"></i>เรียกตัวเอง 2 ตัวโดย n ลดทีละนิด</span></li>
+</ul>
+<div class="demo"><h3>เล่น: n ใหญ่ขึ้นแล้วอะไรจะเกิดขึ้น</h3><div id="d-growth"></div></div>
+<h3>วิธีหา Θ ของโค้ด (3 ข้อ)</h3>
+<div class="beat"><span class="tag i">ข้อ 1</span><div><p>หาบรรทัดที่ทำงาน "บ่อยที่สุด" (มักเป็นบรรทัดในสุด)</p></div></div>
+<div class="beat"><span class="tag i">ข้อ 2</span><div><p>นับว่ามันทำงานกี่ครั้ง ลูปซ้อนให้คูณกัน ลูปต่อกันให้บวกกัน ถ้ามี <code>if</code> กรอง ให้นับ "กี่ครั้งที่เงื่อนไขเป็นจริง × งานต่อครั้ง"</p></div></div>
+<div class="beat"><span class="tag i">ข้อ 3</span><div><p>ทิ้งตัวคูณคงที่กับพจน์ที่เล็กกว่า เช่น 2n+5 → n · n(n+1)/2 → n²</p></div></div>
+<div class="demo"><h3>เล่น: นับก้าวจริงแล้วดูอัตราการโต</h3><div id="d-count"></div></div>
+<div class="exam"><b>กับดักข้อสอบ</b> ใน method4 บรรทัด <code>if(i==j)</code> จริงแค่ n ครั้ง ไม่ใช่ n² ครั้ง แต่ละครั้งทำลูป k n รอบ → n×n = n² ไม่ใช่ n³ · และ method3 ที่เรียกตัวเอง 2 ครั้ง n−3 คือเอ็กซ์โปเนนเชียล ไม่ใช่ n²</div>
+<div class="recap"><b>จำ 4 ข้อ</b><ul><li>ลำดับ: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ</li><li>Ω = พื้น · O = เพดาน · Θ = ตรงเป๊ะ</li><li>ลูปซ้อน = คูณ ลูปต่อกัน = บวก</li><li>ตัวนับที่เพิ่มทีละ ×2 (หรือแบ่งครึ่ง) = log n</li></ul></div>
+<div class="quiz" data-ch="c1"></div>
+</section>
+
+<!-- ===== ด่าน 2 ===== -->
+<section class="ch" id="c2">
+<span class="lv">ด่าน 2</span>
+<h2>Array → vector: ตู้ล็อกเกอร์ที่ยืดได้</h2>
+<p class="goal">ตอบข้อ 5.1, 5.4–5.7 และเข้าใจว่า iterator "ตาย" เมื่อไร</p>
+<div class="beat"><span class="tag i">เริ่มต้น</span><div><p><b>Array</b> = ตู้ล็อกเกอร์เรียงเลขที่ 0,1,2,… ติดกันเป็นแถว อยู่ในที่เดียวกันหมด</p><p class="ok">ข้อดี: อยากได้ช่อง 5 ก็เดินไปช่อง 5 ได้เลย คำนวณที่อยู่ได้ทันที → เข้าถึงแบบ <b>O(1)</b></p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>ซื้อตู้มา 10 ช่อง ขนาดตายตัว ถ้ามีของ 11 ชิ้นก็ล้น และถ้าอยากแทรกของไว้ตรงกลางแถว ต้องเลื่อนของทุกใบข้างหลัง → <b>O(n)</b></p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>vector</b> = array ที่ยืดได้ มันซ่อนวิธีทำไว้ข้างใน: เมื่อตู้เต็ม จะ "ขอตู้ใหม่ใหญ่ขึ้น (ปกติ ×2)" แล้วย้ายของทั้งหมดไปตู้ใหม่ แล้วทิ้งตู้เก่า</p><p>ดังนั้น vector มีตัวเลขสองตัว: <b>size</b> = มีของกี่ชิ้น · <b>capacity</b> = ตู้จุได้กี่ช่อง</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>การย้ายบ้านแพง (O(n)) แต่เกิดนาน ๆ ครั้ง (ที่ 1,2,4,8,…) เฉลี่ยแล้ว push_back เป็น <b>O(1) แบบเฉลี่ย</b></p><p>และผลข้างเคียงที่ข้อสอบชอบถาม: <b>iterator คือ "ที่อยู่ของช่อง" พอย้ายบ้าน ที่อยู่เดิมก็เป็นบ้านร้าง iterator ทุกตัวใช้ไม่ได้ (invalid)</b></p></div></div>
+<h3>สร้าง vector: วงเล็บกับปีกกาต่างกัน</h3>
+<pre class="code">vector&lt;int&gt; v(10, 5);   // วงเล็บ = (จำนวน, ค่า) → 10 ตัว ค่า 5 ทุกตัว
+vector&lt;int&gt; w{10, 5};   // ปีกกา = รายการค่า → 2 ตัว คือ 10 กับ 5
+vector&lt;int&gt; x = {10, 5};// เหมือนข้างบน → 2 ตัว
+v.reserve(100);         // ขอความจุ 100 (ย้ายบ้านถ้าจำเป็น) size ยัง 0</pre>
+<div class="demo"><h3>เล่น: ดู iterator ตาย</h3><div id="d-vec"></div></div>
+<div class="exam"><b>กับดักข้อสอบ</b> push_back ตอน "ยังมีที่ว่าง" ไม่ย้ายบ้าน iterator ยังใช้ได้ · reserve เพิ่มความจุ = ย้ายบ้านแน่ ๆ · ถ้าข้อสอบถามค่า v[i] = O(1) เสมอ (ไม่ใช่ log n)</div>
+<div class="recap"><b>จำ</b><ul><li>v[i] = O(1) · แทรกกลาง = O(n)</li><li>ย้ายบ้าน (เต็ม/ reserve) → iterator ทุกตัว invalid</li><li>push_back บ่อย ๆ ทีละนิด → ย้ายบ้านบ่อย ช้า (ถ้ารู้ขนาดล่วงหน้า ใช้ reserve)</li><li>( ) = (จำนวน, ค่า) · { } = รายการค่า</li></ul></div>
+<div class="quiz" data-ch="c2"></div>
+</section>
+
+<!-- ===== ด่าน 3 ===== -->
+<section class="ch" id="c3">
+<span class="lv">ด่าน 3</span>
+<h2>Linked list: ล่าขุมทรัพย์ตามเบาะแส</h2>
+<p class="goal">ตอบข้อ 5.19–5.22 และรู้ว่าเมื่อไรควรใช้แทน vector</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>จาก vector: แทรก/ลบกลางแถวต้องเลื่อนของทั้งแถว (O(n)) เราอยากได้โครงสร้างที่แทรก/ลบได้โดยไม่ต้องเลื่อน</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Linked list</b> ไม่เรียงติดกันแล้ว: ของแต่ละชิ้นอยู่ในกล่อง (node) ที่กระจัดกระจาย แต่ละกล่องมี "เบาะแส" (pointer) บอกว่าชิ้นต่อไปอยู่ที่ไหน เหมือนเกมล่าขุมทรัพย์ แทรกได้โดยแก้เบาะแสแค่ไม่กี่จุด</p><p><b>Doubly</b> linked list = กล่องมีทั้งลูกศรไปข้างหน้า (next) และย้อนหลัง (prev) · <b>Circular</b> = ท้ายต่อกลับหัว (head.prev → tail, tail.next → head)</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>อยากได้ตัวที่ 1,000 ต้องเดินตามเบาะแสจากหัว 999 ก้าว ไม่มีทางลัด → เข้าถึงตัวที่ n = <b>O(n)</b></p></div></div>
+<div class="demo"><h3>เล่น: ลบกับเข้าถึง</h3><div id="d-list"></div></div>
+<table><tr><th>งาน</th><th>vector</th><th>linked list</th></tr><tr><td>เข้าถึงตัวที่ i</td><td class="ok">O(1)</td><td class="no">O(n)</td></tr><tr><td>ใส่ที่หัว</td><td class="no">O(n)</td><td class="ok">O(1)</td></tr><tr><td>ลบกลาง (มี pointer ชี้อยู่แล้ว)</td><td class="no">O(n)</td><td class="ok">O(1) (doubly: แก้ 2 pointer)</td></tr></table>
+<div class="recap"><b>จำ</b><ul><li>ใส่หัว = O(1) · เข้าถึงตัวที่ n = O(n)</li><li>doubly ลบโหนด: prev.next = next และ next.prev = prev → 2 ที่</li><li>circular doubly: head.prev → tail, tail.next → head</li></ul></div>
+<div class="quiz" data-ch="c3"></div>
+</section>
+
+<!-- ===== ด่าน 4 ===== -->
+<section class="ch" id="c4">
+<span class="lv">ด่าน 4</span>
+<h2>Stack: กองจาน</h2>
+<p class="goal">ตอบข้อ 5.8–5.12 รวมข้อวงเล็บที่ต้องไล่เอง</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางงานต้องการแค่ "เอาของล่าสุดมาก่อน" เช่น undo (ย้อนทีละขั้น), ตรวจวงเล็บว่าเปิด-ปิดครบ, ฟังก์ชันเรียกฟังก์ชันซ้อนกัน โครงสร้างเต็มรูปแบบอย่าง vector เปิดให้ทำได้ทุกอย่าง ซึ่งมากเกินจำเป็น และไม่ได้บังคับวินัย</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Stack</b> = กองจาน วางบนสุด หยิบบนสุด เท่านั้น (LIFO เข้าทีหลังออกก่อน) มีแค่ <code>push</code> ใส่, <code>pop</code> เอาออก (ไม่คืนค่า), <code>top</code> ดูตัวบนสุด, <code>size</code>, <code>empty</code></p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>เห็นแค่ตัวบนสุด ไม่มี <code>at()</code>, <code>[ ]</code> หรือ <code>length</code></p></div></div>
+<div class="demo"><h3>เล่น: stack และตัวตรวจวงเล็บ (ข้อ 5.12 ใส่ไว้ให้แล้ว กดไล่ดู)</h3><div id="d-stack"></div></div>
+<div class="exam"><b>วิธีทำข้อวงเล็บ</b> เจอตัวเปิด → push · เจอตัวปิด → ต้องตรงกับตัวบนสุด ถ้าตรงก็ pop · ถ้า stack ว่างหรือชนิดไม่ตรง = ผิดทันที · อ่านจนจบแล้ว stack ยังไม่ว่าง = ผิดเหมือนกัน</div>
+<div class="recap"><b>จำ</b><ul><li>stack: push / pop / top / size / empty · ไม่มี at() length</li><li>pop() ไม่คืนค่า</li><li>ใช้กับ: undo, ตรวจวงเล็บ, DFS, recursion</li></ul></div>
+<div class="quiz" data-ch="c4"></div>
+</section>
+
+<!-- ===== ด่าน 5 ===== -->
+<section class="ch" id="c5">
+<span class="lv">ด่าน 5</span>
+<h2>Queue: แถวซื้อข้าว</h2>
+<p class="goal">ตอบข้อ 5.13–5.15 และเข้าใจคิววงกลม</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางงานต้องการ "ใครมาก่อนได้ก่อน" เช่นคิวพิมพ์เอกสาร, สำรวจกราฟทีละระดับ (BFS)</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Queue</b> = แถวคอย เข้าท้าย (push) ออกหัว (pop) (FIFO) ดูได้แค่ <code>front</code> และ <code>back</code> ไม่มีการเข้าถึงกลางแถว ไม่มีการเรียงลำดับ</p><p>ถ้าสร้างด้วย array แบบตรง ๆ: ทุกครั้งที่ pop ต้องเลื่อนทุกคนมาข้างหน้า (O(n)) จึงใช้ <b>คิววงกลม</b>: ขยับแค่ตัวชี้ "หัว" แล้วให้ท้ายวนกลับไปใช้ช่องว่างตอนต้น array ด้วย (index mod ความจุ)</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>พอ array เต็ม ต้อง resize ซึ่งข้อมูลอาจวนข้ามปลาย array อยู่ ต้อง <b>คัดลอกตามลำดับหน้า→หลังไปวางใหม่</b> ห้ามคัดลอกช่องต่อช่องตรง ๆ</p></div></div>
+<div class="demo"><h3>เล่น: คิววงกลม (กด enqueue หลายครั้ง แล้ว dequeue แล้ว enqueue ให้วน แล้วลอง resize)</h3><div id="d-queue"></div></div>
+<div class="recap"><b>จำ</b><ul><li>queue: เข้าท้าย ออกหัว</li><li>pop ตอนว่าง: ขนาดไม่เปลี่ยน (ปกติลด 1)</li><li>resize คิววงกลม = จัดเรียงข้อมูลใหม่ตามลำดับ ไม่ใช่คัดลอกตรง ๆ</li></ul></div>
+<div class="quiz" data-ch="c5"></div>
+</section>
+
+<!-- ===== ด่าน 6 ===== -->
+<section class="ch" id="c6">
+<span class="lv">ด่าน 6</span>
+<h2>ต้นไม้ และ BST: เกมทายเลขสูง-ต่ำ</h2>
+<p class="goal">ตอบข้อ 5.18, 5.28–5.30 และเดิน pre/in/post-order ได้</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>อยากเก็บข้อมูล "ค้นหาเร็ว + ใส่ได้เรื่อย ๆ" vector เรียงแล้วค้นหาเร็วแต่แทรกช้า (O(n)) linked list แทรกเร็วแต่ค้นหาช้า (O(n)) มีอะไรที่ดีทั้งสองอย่างไหม?</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>ต้นไม้</b> = โหนดที่แตกกิ่ง มี root (ราก) ที่บนสุด แต่ละโหนดมี child (ลูก) <b>binary tree</b> = ลูกได้ไม่เกิน 2 (ซ้าย/ขวา)</p><p><b>BST (Binary Search Tree)</b> = binary tree ที่ตั้งกฎไว้ว่า <b>ของน้อยกว่าไปซ้าย ของมากกว่าไปขวา</b> เหมือนเกมทายเลข "สูงไป/ต่ำไป" ทุกก้าวทิ้งไปครึ่งต้น ค้นหาเร็ว</p></div></div>
+<div class="beat"><span class="tag i">เดินต้นไม้</span><div><p><b>in-order</b> = ซ้าย → ตัวเอง → ขวา (ใน BST ได้ค่า <b>เรียงน้อยไปมาก</b>) · <b>pre-order</b> = ตัวเอง → ซ้าย → ขวา · <b>post-order</b> = ซ้าย → ขวา → ตัวเอง · เดินทุกโหนดใช้ O(n)</p></div></div>
+<div class="demo"><h3>เล่น: ใส่ข้อมูลแล้วดู in-order และลองใส่ 1,2,3,4,5</h3><div id="d-bst"></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>ถ้าใส่ข้อมูลเรียงมา (1,2,3,4,5) ต้นไม้กลายเป็นโซ่ยาว ค้นหาเลยกลับไปเป็น O(n) ค้นหาแบบ O(log n) ได้เมื่อต้นไม้ "สมดุล" เท่านั้น → ด่านถัดไป</p></div></div>
+<div class="recap"><b>จำ</b><ul><li>BST: ซ้ายน้อยกว่า ขวามากกว่า</li><li>in-order ของ BST = เรียงน้อย→มาก (ไม่ใช่ลำดับที่ใส่)</li><li>ค้นหา: สมดุล O(log n) · เลวร้ายสุด O(n)</li></ul></div>
+<div class="quiz" data-ch="c6"></div>
+</section>
+
+<!-- ===== ด่าน 7 ===== -->
+<section class="ch" id="c7">
+<span class="lv">ด่าน 7</span>
+<h2>AVL tree: BST ที่คอยทรงตัว (และ map / set)</h2>
+<p class="goal">ตอบข้อ 5.2–5.3, 5.31–5.35 และข้อวาดต้น AVL (Part I ข้อ 2)</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>BST ธรรมดาเอียงได้ ถ้าข้อมูลมาเรียง ๆ</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>AVL</b> = BST ที่มีกฎเพิ่ม: <b>ทุกโหนด</b> ความสูงซ้ายต่างจากขวาไม่เกิน 1 · ตัวเลขใต้โหนดคือ <b>balance value = สูงซ้าย − สูงขวา</b> ต้องเป็น −1, 0 หรือ +1 · เมื่อใส่แล้วเสียสมดุลให้ <b>หมุน (rotation)</b> เพื่อกลับมาสมดุล โดยยังเป็น BST อยู่</p><p>นับความสูง: ต้นว่าง = 0 · โหนดเดียว = 1 (ข้อสอบถามเป็น "ความสูง" ไม่ใช่จำนวนโหนด)</p></div></div>
+<div class="beat"><span class="tag i">หมุน 4 แบบ</span><div><p>เสียสมดุลที่โหนด X แล้วดูว่าล้นไปทางไหน: <b>ซ้าย-ซ้าย</b> → หมุนขวาที่ X · <b>ขวา-ขวา</b> → หมุนซ้ายที่ X · <b>ซ้าย-ขวา</b> → หมุนซ้ายที่ลูกซ้ายก่อน แล้วหมุนขวาที่ X · <b>ขวา-ซ้าย</b> → หมุนขวาที่ลูกขวาก่อน แล้วหมุนซ้ายที่ X</p></div></div>
+<div class="demo"><h3>เล่น: ใส่ 1,2,3,4,5 เทียบ BST ธรรมดากับ AVL (ตัวเลขแดง = เสียสมดุล)</h3><div id="d-avl"></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>เก็บข้อมูลเพิ่ม (ความสูง) และมีงานหมุน แต่ใส่/ค้นหา/ลบ ได้ O(log n) <b>รับประกัน</b> ไม่ว่าข้อมูลมาแบบไหน</p></div></div>
+<h3>map และ set (ข้อ 5.2, 5.3)</h3>
+<p><code>std::map</code> และ <code>std::set</code> เก็บเป็นต้นไม้ค้นหาที่สมดุลอยู่ข้างใน จึง <code>m[k]</code> = <b>O(log n)</b> · และเพราะแต่ละข้อมูลอยู่ในโหนดของตัวเอง การ <code>insert</code> ตัวอื่นไม่ย้ายโหนดเดิม <b>iterator เดิมจึงไม่ตาย</b> (ต่างจาก vector)</p>
+<h3>ข้อ Part I: AVL ที่เก็บ 1,2,3,4 มีกี่ต้น (โปรแกรมไล่ให้ดู)</h3>
+<div class="demo"><div id="d-avlenum"></div><p class="note">ราก 1 หรือ 4 ไม่ได้ เพราะอีกฝั่งมี 3 โหนด (สูง ≥ 2) ต่างกับฝั่งว่าง (0) เกิน 1 เหลือรากเป็น 2 หรือ 3 ฝั่งละ 2 แบบ</p></div>
+<div class="exam"><b>กับดักข้อสอบ</b> ข้อ 5.34: "ต้นไม้ของ AVL สูงน้อยกว่า BST เสมอ" ผิด เพราะบางชุดข้อมูล BST ก็สมดุลอยู่แล้ว สูงเท่ากัน · ราก AVL เปลี่ยนได้หลังหมุน</div>
+<div class="recap"><b>จำ</b><ul><li>AVL: |สูงซ้าย − สูงขวา| ≤ 1 ทุกโหนด · balance = ต่างความสูง</li><li>หมุนเพื่อกลับสมดุล · ยังเป็น BST</li><li>ใส่ = O(log n) · map[k] = O(log n)</li><li>set insert ไม่ทำให้ iterator ตาย</li></ul></div>
+<div class="quiz" data-ch="c7"></div>
+</section>
+
+<!-- ===== ด่าน 8 ===== -->
+<section class="ch" id="c8">
+<span class="lv">ด่าน 8</span>
+<h2>Heap: ลำดับขั้นหัวหน้ากับลูกน้อง</h2>
+<p class="goal">ตอบข้อ 5.23–5.27</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางครั้งไม่ต้องการเรียงทุกตัว ขอแค่ถามว่า "ตัวสำคัญสุดตอนนี้คือใคร" บ่อย ๆ เช่นคิวงานที่งานด่วนต้องมาก่อน (priority queue) AVL ทำได้แต่หนักไป</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Binary heap</b> = ต้นไม้ที่แน่นเต็มทีละชั้นจากซ้ายไปขวา (เก็บใน array ได้ ลูกของ index i อยู่ที่ <code>2i+1</code> และ <code>2i+2</code>) กฎมีข้อเดียว: <b>max-heap</b> พ่อ ≥ ลูก (ใหญ่สุดที่ราก) · <b>min-heap</b> พ่อ ≤ ลูก (เล็กสุดที่ราก) ไม่ได้บังคับว่าซ้าย/ขวาใครใหญ่กว่า และมีค่าซ้ำได้</p><p><b>ใส่ (insert)</b>: วางท้าย array แล้วดันขึ้นถ้าใหญ่กว่าพ่อ (≤ ความสูง = O(log n)) · <b>เอาตัวใหญ่สุดออก</b>: เอาตัวท้ายมาวางที่ราก แล้วกดลงโดยสลับกับ "ลูกที่ใหญ่กว่า" (fixdown ที่โหนดสูง h ใช้ O(h))</p></div></div>
+<div class="demo"><h3>เล่น: insert / extract-max</h3><div id="d-heap"></div></div>
+<div class="recap"><b>จำ</b><ul><li>max-heap: พ่อ ≥ ลูก ราก = ใหญ่สุด · min-heap: ราก = เล็กสุด</li><li>insert = O(log n) · fixdown ที่ความสูง h = O(h)</li><li>ใช้ทำ priority queue (ไม่ได้เรียงทุกตัวในตัวมันเอง)</li></ul></div>
+<div class="quiz" data-ch="c8"></div>
+</section>
+
+<div class="part">ภาค 2 · Algorithm (อัลกอริทึม)</div>
+
+<!-- ===== ด่าน 9 ===== -->
+<section class="ch" id="c9">
+<span class="lv">ด่าน 9</span>
+<h2>Sorting: จัดไพ่ให้เรียง</h2>
+<p class="goal">ตอบข้อ 5.36–5.39 และรู้ "เสถียร" คืออะไร</p>
+<div class="beat"><span class="tag i">เริ่มต้น</span><div><p>จัดไพ่ในมือ: <b>Insertion</b> หยิบไพ่ใบใหม่แทรกในกองที่เรียงแล้ว · <b>Bubble</b> สลับคู่ติดกันที่ผิดลำดับ ไล่ซ้ำ ๆ ทั้งคู่ช้า O(n²) แต่ถ้าข้อมูลเรียงอยู่แล้ว ทั้งสอง (ที่หยุดเมื่อไม่มีการสลับ) เร็ว O(n)</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>n² ช้าเกินเมื่อ n เป็นล้าน</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Merge sort</b>: ผ่าครึ่ง เรียงสองครึ่ง แล้วรวมสองกองที่เรียงแล้วเข้าด้วยกัน O(n log n) ทุกกรณี ใช้ได้ดีกับ linked list (ไม่ต้องเข้าถึงสุ่ม) แต่ใช้ array ช่วยเพิ่ม O(n)</p><p><b>Quick sort</b>: เลือก pivot แล้วจัดให้ "ซ้ายน้อยกว่า ขวามากกว่า" แล้วทำซ้ำทั้งสองฝั่ง เฉลี่ย O(n log n) เร็วในทางปฏิบัติ แต่ถ้าเลือก pivot แย่ (ตัวเล็ก/ใหญ่สุดทุกที) เป็น <b>O(n²)</b> จึง "การเลือก pivot สำคัญที่สุด"</p><p><b>Heap sort</b>: ใส่ทุกตัวใน heap แล้วเอาตัวใหญ่สุดออกทีละตัว O(n log n) ทุกกรณี ทำใน array เดิมได้</p></div></div>
+<div class="demo"><h3>เล่น: ดูแต่ละวิธีทำงานทีละก้าว</h3><div id="d-sort"></div></div>
+<h3>เสถียร (stable) คืออะไร</h3>
+<p>ถ้ามีสองตัวที่ค่าเท่ากัน (เช่น คะแนน 80 ของสมชายกับสมหญิง) เรียงแล้ว <b>ใครอยู่ก่อนยังอยู่ก่อน</b> = เสถียร ตัวอย่างไม่เสถียร: selection/quick/heap sort ที่สลับข้ามระยะไกล อาจทำให้ตัวเท่ากันสลับที่ ส่วน <b>merge, insertion, bubble เสถียร</b></p>
+<table><tr><th>วิธี</th><th>ดีสุด</th><th>แย่สุด</th><th>เสถียร</th><th>หมายเหตุ</th></tr>
+<tr><td>Bubble</td><td>O(n)</td><td>O(n²)</td><td class="ok">ใช่</td><td></td></tr>
+<tr><td>Insertion</td><td>O(n)</td><td>O(n²)</td><td class="ok">ใช่</td><td>เลื่อน = จำนวนคู่ที่เรียงสลับ</td></tr>
+<tr><td>Merge</td><td>O(n log n)</td><td>O(n log n)</td><td class="ok">ใช่</td><td>ดีกับ linked list</td></tr>
+<tr><td>Quick</td><td>O(n log n)</td><td>O(n²)</td><td class="no">ไม่</td><td>pivot สำคัญ</td></tr>
+<tr><td>Heap</td><td>O(n log n)</td><td>O(n log n)</td><td class="no">ไม่</td><td>ทุกกรณีเท่ากัน</td></tr></table>
+<div class="recap"><b>จำ</b><ul><li>ไม่เสถียร: Quick (และ Heap)</li><li>Heap sort = n log n ทุกกรณี · Quick แย่สุด n²</li><li>Linked list → Merge sort</li></ul></div>
+<div class="quiz" data-ch="c9"></div>
+</section>
+
+<!-- ===== ด่าน 10 ===== -->
+<section class="ch" id="c10">
+<span class="lv">ด่าน 10</span>
+<h2>ลองหมด → แบ่งแล้วชนะ → Master Theorem</h2>
+<p class="goal">ตอบข้อ 5.40–5.44 และวาด recursion tree (Part I ข้อ 3)</p>
+<div class="beat"><span class="tag i">เริ่มต้น</span><div><p><b>Brute force</b> = ลองทุกคำตอบที่เป็นไปได้ แน่นอนว่าถูก (ถ้าลองครบ) แต่ปัญหาใหญ่ขึ้นนิดเดียวจำนวนที่ต้องลองอาจระเบิด จึงช้าสำหรับปัญหาขนาดใหญ่</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Divide and Conquer</b>: (1) แบ่งปัญหาเป็นก้อนเล็ก (2) แก้แต่ละก้อนแยกกัน ไม่ซ้อนทับกัน (3) รวมคำตอบ เช่น merge sort · closest pair: แบ่งจุดซ้าย/ขวา หาคู่ใกล้สุดในแต่ละข้าง <b>แล้วต้องตรวจคู่ที่ข้ามเส้นแบ่ง</b> เพราะคู่ที่ดีที่สุดอาจคร่อมเส้น</p></div></div>
+<div class="beat"><span class="tag i">สูตร</span><div><p>งานของ D&amp;C เขียนเป็น <code>T(n) = a·T(n/b) + f(n)</code> = แบ่งเป็น a ก้อน ก้อนละ n/b และใช้ f(n) ในการรวม · <b>Master Theorem</b> ใช้เทียบ <code>n^(log<sub>b</sub> a)</code> (แทนงานของใบล่างสุด) กับ <code>f(n)</code> (งานรวมของชั้นบนสุด) <b>ตัวไหนโตกว่าชนะ</b> · ถ้าเท่ากัน ตอบเท่านั้น × log n</p></div></div>
+<div class="demo"><h3>เล่น: ตัวคำนวณ Master Theorem (f(n) = n^k)</h3><div id="d-master"></div></div>
+<h3>Recursion tree: วาดต้นไม้ของการเรียกฟังก์ชัน</h3>
+<p>แต่ละการเรียก = หนึ่งโหนด ลูกของมัน = การเรียกที่มันทำภายใน ฟังก์ชันนี้: ถ้า n เป็นเลขคู่ เรียกตัวเอง 2 ครั้งด้วย n/2 · ถ้าเป็นเลขคี่ เรียก 1 ครั้งด้วย n−1 · n = 0 หยุด (ไม่มีลูก) · <b>ข้อสอบ Part I ข้อ 3 ให้ test(10) และให้วางหลาย ๆ โหนดตามรูปนี้</b></p>
+<pre class="code">void test(int n){
+  if (n &gt; 0){
+    if (n % 2 == 0){ test(n/2); test(n/2); }  // คู่ → 2 ลูก
+    else            { test(n-1); }            // คี่ → 1 ลูก
+  }
+}</pre>
+<div class="demo"><h3>เล่น: ใส่ n แล้วดูต้นไม้</h3><div id="d-rt"></div></div>
+<div class="recap"><b>จำ</b><ul><li>Brute force: ลองหมด ช้าเมื่อใหญ่ · D&amp;C: แบ่ง-แก้-รวม ปัญหาย่อย "ไม่ซ้อนทับ"</li><li>2T(n/2)+n → n log n · T(n/2)+1 → log n · 4T(n/2)+n → n² · 2T(n/2)+n² → n²</li><li>closest pair: ตรวจข้ามเส้นแบ่ง</li></ul></div>
+<div class="quiz" data-ch="c10"></div>
+</section>
+
+<!-- ===== ด่าน 11 ===== -->
+<section class="ch" id="c11">
+<span class="lv">ด่าน 11</span>
+<h2>Dynamic Programming: จดโน้ตไม่ให้คิดซ้ำ</h2>
+<p class="goal">ตอบข้อ 5.45–5.49, 5.53–5.54</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>คำนวณ F(n)=F(n−1)+F(n−2) แบบเรียกซ้ำตรง ๆ: F(5) ต้องคำนวณ F(3) หลายรอบ F(3) ก็ต้องคำนวณ F(1),F(2) ซ้ำอีก เสียเวลาแบบเอ็กซ์โปเนนเชียล เพราะ "ปัญหาย่อยซ้อนทับกัน" ต่างจาก merge sort ที่แต่ละก้อนไม่ซ้ำกัน</p></div></div>
+<div class="demo"><h3>เล่น: เรียกซ้ำตรง ๆ vs จดโน้ต</h3><div id="d-fib"></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>DP</b> = คำนวณปัญหาย่อยแต่ละอันครั้งเดียว จดคำตอบไว้ในตาราง แล้วหยิบมาใช้ซ้ำ ใช้ได้เมื่อ: (1) ปัญหาย่อย <b>ซ้อนทับกัน</b> (2) มี <b>Optimal Substructure</b> = คำตอบที่ดีสุดของปัญหาใหญ่ ประกอบจากคำตอบที่ดีสุดของปัญหาย่อย · เทคนิคแรกคือ memoization (จดตอนเรียกซ้ำ) หรือกรอกตารางจากเล็กไปใหญ่</p></div></div>
+<h3>ตัวอย่างที่ข้อสอบชอบ</h3>
+<h3 style="font-size:15px;color:var(--accent)">1) นับเส้นทางในตารางที่มีสิ่งกีดขวาง (ข้อ 5.53)</h3>
+<div class="demo"><div id="d-grid"></div></div>
+<h3 style="font-size:15px;color:var(--accent)">2) 0/1 Knapsack: ใช้ array เดียว (ข้อ 5.47)</h3>
+<div class="demo"><div id="d-knap"></div></div>
+<h3 style="font-size:15px;color:var(--accent)">3) Partition: แบ่งเซตให้ผลรวมสองฝั่งเท่ากัน (ข้อ 5.54)</h3>
+<div class="demo"><div id="d-part"></div></div>
+<h3 style="font-size:15px;color:var(--accent)">4) Matrix Chain และเกมหยิบเลขจากปลาย</h3>
+<p><b>Matrix chain</b>: ผลคูณ ABC เท่ากันไม่ว่าจะคูณ (AB)C หรือ A(BC) แต่จำนวน "การคูณสเกลาร์" ต่างกันมาก ตัวอย่าง A 10×30, B 30×5, C 5×60: (AB)C = 10·30·5 + 10·5·60 = <b>4,500</b> · A(BC) = 30·5·60 + 10·30·60 = <b>27,000</b> DP หาลำดับที่ถูกสุด</p>
+<p><b>เกมหยิบเลขจากปลาย array</b>: สถานะ = ช่วง [i..j] ที่ยังเหลือ มี ~n²/2 ช่วง คิดแต่ละช่วงแบบ O(1) → <b>O(n²)</b></p>
+<div class="recap"><b>จำ</b><ul><li>DP ต่างจาก D&amp;C: ปัญหาย่อย "ซ้อนทับ" (D&amp;C ไม่ซ้อน)</li><li>ต้องมี Optimal Substructure</li><li>0/1 knapsack ใช้ array เดียว วนน้ำหนักจากมากไปน้อย</li><li>กริดมีสิ่งกีดขวาง: dp = บน + ซ้าย (ช่องกีดขวาง = 0)</li><li>Matrix chain: หาลำดับคูณที่คูณสเกลาร์น้อยสุด</li></ul></div>
+<div class="quiz" data-ch="c11"></div>
+</section>
+
+<!-- ===== ด่าน 12 ===== -->
+<section class="ch" id="c12">
+<span class="lv">ด่าน 12</span>
+<h2>Greedy: เลือกที่ดีที่สุดตรงหน้า</h2>
+<p class="goal">ตอบข้อ 5.50–5.52 และรู้ว่า greedy พลาดเมื่อไร</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>DP คิดตารางละเอียดแต่บางปัญหาไม่ต้องก็ได้ ถ้า "เลือกตัวที่ดีที่สุดตอนนี้" แล้วไม่เสียใจทีหลัง</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Greedy</b> = ทุกก้าวเลือกตัวที่ดูดีที่สุดตรงหน้า ไม่ย้อนกลับ เร็วและเขียนง่าย แต่ <b>ใช้ได้เฉพาะปัญหาที่พิสูจน์แล้วว่าได้คำตอบดีสุด</b></p><p>ใช้ได้: <b>Activity selection</b> (เลือกกิจกรรมที่ "จบเร็วสุด" ก่อน เพราะเหลือเวลาให้คนอื่นมากสุด ไม่ใช่เลือก "สั้นสุด") · <b>Fractional knapsack</b> (แบ่งของได้ → หยิบที่ "คุ้มต่อกิโล" สูงสุดก่อน) · MST (Kruskal/Prim) · Dijkstra</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p><b>พลาด</b>: 0/1 knapsack (แบ่งของไม่ได้) และ coin change ชุดเหรียญทั่วไป เช่น {1,3,4} ทอน 6: greedy 4+1+1 = 3 เหรียญ แต่ 3+3 = 2 เหรียญ</p></div></div>
+<div class="demo"><h3>เล่น: ลองชุดเหรียญเอง</h3><div id="d-coin"></div></div>
+<div class="demo"><h3>Activity selection: เรียงตามเวลาจบ</h3><div id="d-act"></div></div>
+<p><b>Fractional vs 0/1</b> ตัวอย่าง ถุงจุ 50: ของ (น้ำหนัก 10, มูลค่า 60), (20,100), (30,120) · fractional: หยิบ 10 และ 20 เต็ม แล้วหยิบ 20/30 ของชิ้นที่สาม = 60+100+80 = <b>240</b> · 0/1: greedy หยิบ 10 กับ 20 ได้ 160 แต่ดีสุดคือ 20+30 = <b>220</b></p>
+<div class="recap"><b>จำ</b><ul><li>Activity selection: จบเร็วสุดก่อน</li><li>Fractional knapsack greedy ได้เพราะแบ่งของได้</li><li>Coin change ทั่วไป และ 0/1 knapsack → greedy ไม่การันตี ต้อง DP</li></ul></div>
+<div class="quiz" data-ch="c12"></div>
+</section>
+
+<!-- ===== ด่าน 13 ===== -->
+<section class="ch" id="c13">
+<span class="lv">ด่าน 13</span>
+<h2>กราฟ: แผนที่ ปม และเส้น</h2>
+<p class="goal">ตอบข้อ 5.55–5.61: matrix, BFS, DFS, cycle, topological sort</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>ความสัมพันธ์บางอย่างไม่เป็นเส้นตรงหรือต้นไม้ เช่น แผนที่เมือง เพื่อนในโซเชียล วิชาที่ต้องเรียนก่อนหลัง</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>กราฟ</b> = ปม (vertex) + เส้น (edge) · เส้นอาจ <b>มีทิศ</b> (ทางเดียว) หรือไม่มี (สองทาง) · อาจมี <b>น้ำหนัก</b> (ระยะทาง/ค่าใช้จ่าย) · เก็บเป็น <b>adjacency matrix</b> = ตาราง n×n ช่อง (i,j) = 1 ถ้ามีเส้นจาก i ไป j ใช้พื้นที่ <b>O(n²)</b></p></div></div>
+<div class="demo"><h3>เล่น: ดู matrix ของกราฟมีทิศ / ไม่มีทิศ</h3><div id="d-adj"></div></div>
+<h3>เดินสำรวจกราฟ: BFS กับ DFS</h3>
+<p><b>BFS</b> = วงน้ำกระเพื่อม สำรวจทีละระดับ ใช้ <b>queue</b> → ในกราฟไม่มีน้ำหนักได้ <b>ทางสั้นสุด</b> (นับจำนวนเส้น) และหา connected component ในกราฟไม่มีทิศ · <b>DFS</b> = เดินเขาวงกตดำดิ่งจนตัน แล้วถอยกลับ ใช้ <b>stack</b> หรือ recursion</p>
+<div class="demo"><h3>เล่น: BFS / DFS ทีละก้าว (เริ่มที่ปม 1)</h3><div id="d-trav"></div></div>
+<h3>ตรวจ cycle และเรียงงาน (topological sort)</h3>
+<p>ในกราฟมีทิศ ตอน DFS ถ้าเดินไปเจอปมที่ "ยังอยู่ในสายที่กำลังเดิน" (สีเทา) = <b>back edge</b> = มี <b>cycle</b> แต่ถ้าเจอปมที่เสร็จไปแล้ว (สีดำ) ไม่ใช่ cycle · ถ้าไม่มี cycle (เป็น DAG) <b>topological sort</b> = เรียงปมให้ทุกเส้นชี้ไปข้างหน้า ใช้จัดตารางงานที่มีลำดับก่อนหลัง ได้จากการเรียงเวลา "ออก" ของ DFS กลับด้าน</p>
+<div class="demo"><h3>เล่น: ติ๊กเพิ่มเส้น d → a แล้วดู DFS</h3><div id="d-cyc"></div></div>
+<div class="recap"><b>จำ</b><ul><li>matrix: มีทิศ (i,j)=1 คือ i→j · ไม่มีทิศ สมมาตร · พื้นที่ O(n²)</li><li>BFS: queue ทางสั้นสุด (ไม่มีน้ำหนัก) component · DFS: stack หา cycle ด้วย back edge</li><li>topological sort: ใช้กับ DAG จัดงานตามลำดับก่อนหลัง</li></ul></div>
+<div class="quiz" data-ch="c13"></div>
+</section>
+
+<!-- ===== ด่าน 14 ===== -->
+<section class="ch" id="c14">
+<span class="lv">ด่าน 14</span>
+<h2>MST: เชื่อมทุกหมู่บ้านให้ถูกที่สุด</h2>
+<p class="goal">ตอบข้อ 5.62–5.64 และทำ Kruskal ด้วยมือได้</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>มี 5 หมู่บ้าน ต้องสร้างถนนให้ไปมาหากันได้ทุกคู่ (อาจอ้อมได้) โดยเสียค่าถนนรวมน้อยสุด</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>MST (Minimum Spanning Tree)</b> = ต้นไม้ที่เชื่อมทุกปม (ใช้ n−1 เส้น ไม่มีวง) ที่น้ำหนักรวม <b>น้อยกว่าหรือเท่ากับต้นไม้ครอบคลุมอื่นทุกต้น</b> (ไม่ได้การันตีว่าทางระหว่างสองปมสั้นสุด)</p><p><b>Kruskal</b> = เรียงเส้นจากถูก→แพง หยิบทีละเส้น ถ้า <b>สองปมอยู่คนละกลุ่ม</b> ก็เลือก (แล้วรวมกลุ่ม) ถ้าอยู่กลุ่มเดียวกันแล้วข้าม (เลือกจะเกิดวง) ใช้โครงสร้าง <b>disjoint set</b> ตอบว่าอยู่กลุ่มเดียวกันไหม · <b>Prim</b> = เริ่มจากปมเดียว แล้วขยายต้นไม้ทีละปมโดยหยิบเส้นที่ถูกที่สุดที่ออกจากต้นไม้ปัจจุบัน</p></div></div>
+<div class="demo"><h3>เล่น: Kruskal ทีละเส้น (เส้นเขียว = เลือก, เส้นแดงประ = ข้าม)</h3><div id="d-kru"></div></div>
+<div class="recap"><b>จำ</b><ul><li>Kruskal เพิ่ม "เส้น" + disjoint set · Prim เพิ่ม "ปม"</li><li>MST ใช้ n−1 เส้น น้ำหนักรวมน้อยสุด</li><li>Kruskal ข้ามเส้นที่ปลายสองข้างอยู่กลุ่มเดียวกัน</li></ul></div>
+<div class="quiz" data-ch="c14"></div>
+</section>
+
+<!-- ===== ด่าน 15 ===== -->
+<section class="ch" id="c15">
+<span class="lv">ด่าน 15</span>
+<h2>ทางสั้นสุด: Dijkstra → Bellman-Ford → Floyd-Warshall</h2>
+<p class="goal">ตอบข้อ 5.65–5.70 และกรอกตาราง Bellman-Ford (Part I ข้อ 4)</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>จากปม S ไปปมอื่น ๆ ทางไหนรวมน้ำหนักน้อยสุด (นี่ไม่ใช่ MST: MST เชื่อมทุกปมให้รวมถูก ส่วนนี้ถามทางสั้นสุดจาก S ไปแต่ละปม)</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้ 1</span><div><p><b>Dijkstra</b>: ทุกรอบเลือกปมที่ยังไม่ปิดซึ่งมีระยะน้อยสุด "ปิด" มัน (ถือว่าระยะนี้สุดท้ายแล้ว) แล้วลองปรับระยะของเพื่อนบ้าน (relax) เร็ว O((V+E) log V) เมื่อใช้ priority queue (binary heap)</p></div></div>
+<div class="demo"><h3>เล่น: Dijkstra ทีละรอบ</h3><div id="d-dij"></div></div>
+<div class="beat"><span class="tag c">ข้อเสีย</span><div><p><b>ห้ามมีเส้นน้ำหนักลบ</b> ตัวอย่าง S→A 2, S→B 3, B→A −2: Dijkstra ปิด A ที่ระยะ 2 ก่อน แต่ทางจริงคือ S→B→A = 3−2 = 1 ซึ่งดีกว่า ทว่า A ถูกปิดไปแล้วจึงไม่ถูกแก้</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้ 2</span><div><p><b>Bellman-Ford</b>: ไม่เลือกปมใดเป็นพิเศษ ในแต่ละรอบ relax <b>ทุกเส้น</b> พร้อมกัน D(k, v) = ระยะสั้นสุดไป v ที่ใช้เส้น <b>ไม่เกิน k เส้น</b> · <b>แถว k คำนวณจากแถว k−1 เท่านั้น</b> (ใช้ค่าของแถวก่อน ห้ามใช้ค่าที่เพิ่งอัปเดตในแถวเดียวกัน) · หยุดเมื่อแถวใหม่เหมือนแถวก่อน รับเส้นลบได้ และตรวจ cycle ลบได้ แต่ช้ากว่า (O(VE))</p></div></div>
+<div class="demo"><h3>เล่น: กราฟข้อสอบ Part I ข้อ 4 · ลองคิดแถวก่อน แล้วกดดูเฉลย</h3><div id="d-bf"></div><p class="note">ตรวจตัวเอง: ทางจริงไป B สั้นสุดคือ S→A→C→E→B = 10+10+10−33 = −3 และไป D = −3+20 = 17</p></div>
+<div class="beat"><span class="tag s">ทางแก้ 3</span><div><p><b>Floyd-Warshall</b>: ทางสั้นสุด <b>ทุกคู่ปม</b> (ตารางเริ่มจากเส้นตรง แล้วลองอ้อมผ่านปม k ทีละปม) O(V³) ตรวจ cycle ลบได้จาก <b>เส้นทแยง</b> ของเมทริกซ์ ถ้ามีค่าติดลบ (D[i][i] &lt; 0) = มี cycle ลบ</p></div></div>
+<div class="demo"><h3>เล่น: Floyd-Warshall กับ cycle ลบ</h3><div id="d-floyd"></div></div>
+<div class="beat"><span class="tag i">DAG</span><div><p><b>ทางสั้นสุดใน DAG</b>: ทำ topological sort ก่อน แล้วไล่ปมตามลำดับ relax เส้นออกของแต่ละปมครั้งเดียว ใช้เวลา linear และรับเส้นลบได้</p></div></div>
+<h3>เลือกใช้อะไรดี</h3>
+<table><tr><th>โจทย์</th><th>เลือก</th></tr>
+<tr><td>ไม่มีน้ำหนัก</td><td>BFS</td></tr>
+<tr><td>จุดเริ่มเดียว ไม่มีเส้นลบ</td><td>Dijkstra</td></tr>
+<tr><td>จุดเริ่มเดียว มีเส้นลบ / ตรวจ cycle ลบ</td><td>Bellman-Ford</td></tr>
+<tr><td>ทุกคู่ปม</td><td>Floyd-Warshall</td></tr>
+<tr><td>เป็น DAG</td><td>topological sort + relax</td></tr></table>
+<div class="exam"><b>กับดักตาราง Bellman-Ford</b> เวลาคำนวณแถว k ต้องใช้ค่าของ "แถว k−1" เสมอ ไม่ใช่ค่าที่เพิ่งคำนวณในแถวเดียวกัน (เช่นแถว 2: B มาจาก A ของแถว 1)</div>
+<div class="recap"><b>จำ</b><ul><li>Dijkstra: ห้ามเส้นลบ · O((V+E) log V) ด้วย heap</li><li>Bellman-Ford: รับเส้นลบ ตรวจ cycle ลบได้ · แถว k จากแถว k−1</li><li>Floyd-Warshall: ทุกคู่ปม · cycle ลบ = เส้นทแยงติดลบ</li><li>DAG: topological sort แล้วคำนวณ linear</li></ul></div>
+<div class="quiz" data-ch="c15"></div>
+</section>
+
+<!-- ===== ด่าน 16 ===== -->
+<section class="ch" id="c16">
+<span class="lv">ด่านสุดท้าย</span>
+<h2>สอบจำลอง และทบทวนข้อที่เคยผิด</h2>
+<p class="goal">สุ่มข้อจากทุกด่านมาสอบแบบปิดตำรา ได้ใกล้เคียงข้อสอบจริงที่สุด · เขียนคำตอบเติมคำด้วย ข้อสอบ 2023 หักข้อผิด −0.5 ต่อข้อ ปีนี้ถ้าไม่หัก ให้ติ๊กออก (ยืนยันกับอาจารย์/TA อีกครั้ง)</p>
+<div id="mock"></div>
+</section>
+</main>
+<footer style="max-width:940px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:14px">สื่อการเรียนที่นักศึกษาทำเพื่อทบทวนเอง ไม่ใช่เอกสารทางการของรายวิชา ข้อที่ติดป้าย "ข้อสอบ 2023" ดัดแปลงมาจากข้อสอบปลายภาคปี 2023 ส่วนข้ออื่นเขียนใหม่ เฉลยเป็นของผู้จัดทำ อาจต่างจากเฉลยของอาจารย์ ให้ยืนยันกับผู้สอนเมื่อสงสัย</footer>
+
+<script src="quiz.js"></script>
+<script src="core.js"></script>
+<script src="demos1.js"></script>
+<script src="demos2.js"></script>
+<script src="demos3.js"></script>
+</body>
+</html>
