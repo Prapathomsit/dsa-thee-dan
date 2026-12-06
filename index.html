@@ -205,9 +205,8 @@ input[type=range]{height:32px}
 /* online counter, top right of the sticky bar */
 .online{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;white-space:nowrap}
 .online[hidden]{display:none}
-.online i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 60%,transparent);animation:pulse 2s infinite}
+.online i{width:8px;height:8px;border-radius:50%;background:var(--good)}
 .online b{font-weight:700}
-@keyframes pulse{70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (max-width:420px){.online{font-size:12px;padding:2px 8px}}
 
 details.slow{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:16px 0;background:var(--paper)}
