@@ -178,8 +178,11 @@ svg text{fill:var(--ink);font-family:var(--font)}
 .gl div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper);font-size:15px}
 .gl b{display:block;color:var(--accent);font-family:var(--mono);font-size:14px}
 .ladder{display:flex;flex-direction:column;gap:6px;margin:10px 0;padding:0;list-style:none}
-.ladder li{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:15px}
-.ladder b{font:600 14px var(--mono)}
+.ladder li{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:end;font-size:15px}
+
+.more{font-size:14.5px;color:var(--mute);margin:14px 0 0}
+.more a{color:var(--accent)}
+.ladder b{font:600 14px/1.7 var(--mono)}
 .ladder i{display:block;height:14px;border-radius:4px;background:var(--accent);opacity:.8;margin-bottom:2px}
 </style>
 
@@ -238,6 +241,7 @@ svg text{fill:var(--ink);font-family:var(--font)}
 <div class="beat"><span class="tag i">ข้อ 3</span><div><p>ทิ้งตัวคูณคงที่กับพจน์ที่เล็กกว่า เช่น 2n+5 เหลือ n และ n(n+1)/2 เหลือ n²</p></div></div>
 <div class="demo"><h3>เล่น: นับก้าวจริงแล้วดูอัตราการโต</h3><div id="d-count"></div></div>
 <div class="exam"><b>กับดักข้อสอบ</b> ใน method4 เงื่อนไข <code>if(i==j)</code> เป็นจริงแค่ n ครั้ง ไม่ใช่ n² ครั้ง แต่ละครั้งวน loop k อีก n รอบ รวมเป็น n×n = n² ไม่ใช่ n³ ส่วน method3 เรียกตัวเองด้วย n−3 สองครั้ง จึงโตแบบ exponential ไม่ใช่ n²</div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/analysis-algorithms-big-o-analysis/" target="_blank" rel="noopener">Big-O analysis</a> · <a href="https://www.geeksforgeeks.org/dsa/types-of-asymptotic-notations-in-complexity-analysis-of-algorithms/" target="_blank" rel="noopener">O, Ω, Θ</a></p>
 <div class="recap"><b>จำ 4 ข้อ</b><ul><li>ลำดับ: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ</li><li>Ω = พื้น · O = เพดาน · Θ = ตรงเป๊ะ</li><li>loop ซ้อน = คูณ loop ต่อกัน = บวก</li><li>ตัวนับที่เพิ่มทีละ ×2 (หรือแบ่งครึ่ง) = log n</li></ul></div>
 <div class="quiz" data-ch="c1"></div>
 </section>
@@ -258,6 +262,7 @@ vector&lt;int&gt; x = {10, 5};// เหมือนข้างบน → 2 ต�
 v.reserve(100);         // ขอความจุ 100 (ย้ายตู้ถ้าจำเป็น) size ยัง 0</pre>
 <div class="demo"><h3>เล่น: ดูว่า iterator ใช้ไม่ได้ตอนไหน</h3><div id="d-vec"></div></div>
 <div class="exam"><b>กับดักข้อสอบ</b> push_back ตอนที่ยังมีช่องว่างไม่ย้ายตู้ iterator จึงยังใช้ได้ ส่วน reserve ที่เพิ่มความจุต้องย้ายตู้เสมอ และ v[i] ใช้ O(1) เสมอ ไม่ใช่ O(log n)</div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/cpp/vector-in-cpp-stl/" target="_blank" rel="noopener">vector</a></p>
 <div class="recap"><b>จำ</b><ul><li>v[i] = O(1) · แทรกกลาง = O(n)</li><li>ย้ายตู้ (ตอนเต็มหรือ reserve) → iterator ทุกตัว invalid</li><li>push_back ทีละตัวจำนวนมากทำให้ย้ายตู้หลายรอบ ถ้ารู้ขนาดล่วงหน้าให้ reserve ก่อน</li><li>( ) = (จำนวน, ค่า) · { } = รายการค่า</li></ul></div>
 <div class="quiz" data-ch="c2"></div>
 </section>
@@ -274,6 +279,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag i">singly กับ doubly</span><div><p>ใน <b>singly</b> linked list แต่ละ node รู้แค่ตัวถัดไป ถ้าจะลบ node x ต้องแก้ next ของตัวก่อนหน้า x จึงต้องเดินจาก head ไปหาตัวก่อนหน้าก่อน ใช้ O(n) ส่วน <b>doubly</b> รู้ตัวก่อนหน้าจาก x.prev จึงลบได้ใน O(1) แลกกับ pointer เพิ่มอีกหนึ่งตัวในทุก node</p></div></div>
 <div class="beat"><span class="tag i">header node</span><div><p>cp::list ที่ใช้ในวิชานี้เป็น circular doubly linked list ที่มี <b>header node</b> หนึ่งตัวซึ่งไม่เก็บข้อมูล header.next คือตัวแรก header.prev คือตัวสุดท้าย และ end() ชี้ header ตอน list ว่าง header ชี้ตัวเองทั้งสองทาง การแทรกและลบจึงใช้โค้ดชุดเดียวกันหมด ไม่ต้องเขียนกรณีพิเศษสำหรับหัว ท้าย หรือ list ว่าง</p></div></div>
 <div class="scroll"><table><tr><th>งาน</th><th>vector</th><th>singly linked list</th><th>doubly linked list</th></tr><tr><td>เข้าถึงตัวที่ i</td><td class="ok">O(1)</td><td class="no">O(n)</td><td class="no">O(n)</td></tr><tr><td>ใส่ที่หัว</td><td class="no">O(n)</td><td class="ok">O(1)</td><td class="ok">O(1)</td></tr><tr><td>ใส่ที่ท้าย</td><td class="ok">O(1) เฉลี่ย</td><td>O(n) ถ้ามีแค่ head · O(1) ถ้าเก็บ tail</td><td class="ok">O(1) ถ้าเก็บ tail</td></tr><tr><td>แทรกหลัง node ที่มี pointer อยู่แล้ว</td><td class="no">O(n)</td><td class="ok">O(1)</td><td class="ok">O(1)</td></tr><tr><td>ลบ node ที่มี pointer อยู่แล้ว</td><td class="no">O(n)</td><td class="no">O(n) ต้องหาตัวก่อนหน้า</td><td class="ok">O(1) แก้ 2 pointer</td></tr><tr><td>ค้นหาค่าในข้อมูลที่เรียงแล้ว</td><td class="ok">O(log n) (binary search)</td><td class="no">O(n)</td><td class="no">O(n)</td></tr></table></div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/linked-list-data-structure/" target="_blank" rel="noopener">Linked list</a></p>
 <div class="recap"><b>จำ</b><ul><li>ใส่หัว = O(1) · เข้าถึงตัวที่ n = O(n)</li><li>doubly ลบ node: prev.next = next และ next.prev = prev → 2 ที่</li><li>doubly แทรก node ใหม่ระหว่าง A กับ B → 4 ที่ (new.prev, new.next, A.next, B.prev)</li><li>singly ลบ node ต้องหาตัวก่อนหน้า → O(n)</li><li>เรียงแล้วก็ binary search ไม่ได้ เพราะกระโดดไปตรงกลางไม่ได้</li><li>std::list: insert ไม่ทำให้ iterator เดิมใช้ไม่ได้ · erase ทำให้ใช้ไม่ได้เฉพาะตัวที่ถูกลบ</li><li>circular doubly: head.prev → tail, tail.next → head</li></ul></div>
 <div class="quiz" data-ch="c3"></div>
 </section>
@@ -288,6 +294,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag c">ราคา</span><div><p>เห็นแค่ตัวบนสุด ไม่มี <code>at()</code>, <code>[ ]</code> หรือ <code>length</code></p></div></div>
 <div class="demo"><h3>เล่น: stack และตัวตรวจวงเล็บ (ข้อ 5.12 ใส่ไว้ให้แล้ว กดไล่ดู)</h3><div id="d-stack"></div></div>
 <div class="exam"><b>วิธีทำข้อวงเล็บ</b> เจอวงเล็บเปิดให้ push เจอวงเล็บปิดให้เทียบกับตัวบนสุด ถ้าเป็นชนิดเดียวกันก็ pop ถ้า stack ว่างหรือชนิดไม่ตรง สายนั้นผิดทันที ถ้าอ่านจนจบแล้ว stack ยังไม่ว่าง ก็ผิดเหมือนกัน</div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/stack-data-structure/" target="_blank" rel="noopener">Stack</a></p>
 <div class="recap"><b>จำ</b><ul><li>stack: push / pop / top / size / empty · ไม่มี at() length</li><li>pop() ไม่คืนค่า</li><li>ใช้กับ: undo, ตรวจวงเล็บ, DFS, recursion</li></ul></div>
 <div class="quiz" data-ch="c4"></div>
 </section>
@@ -301,6 +308,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Queue</b> คือแถวคอย เข้าทางท้าย (push) ออกทางหัว (pop) (FIFO) ดูได้แค่ <code>front</code> และ <code>back</code> ไม่มีการเข้าถึงกลางแถว ไม่มีการเรียงลำดับ</p><p>ถ้าสร้างด้วย array แบบตรง ๆ ทุกครั้งที่ pop ต้องเลื่อนทุกคนมาข้างหน้า (O(n)) จึงใช้ <b>circular queue</b> แทน circular queue ขยับแค่ตัวชี้หัว และให้ท้ายวนกลับไปใช้ช่องว่างตอนต้น array (index mod ความจุ)</p></div></div>
 <div class="beat"><span class="tag c">ราคา</span><div><p>พอ array เต็ม ต้อง resize ซึ่งข้อมูลอาจวนข้ามปลาย array อยู่ ต้อง <b>คัดลอกตามลำดับจากหัวไปท้ายไปวางใหม่</b> ห้ามคัดลอกช่องต่อช่องตรง ๆ</p></div></div>
 <div class="demo"><h3>เล่น: circular queue (กด enqueue หลายครั้ง แล้ว dequeue แล้ว enqueue ให้วน แล้วลอง resize)</h3><div id="d-queue"></div></div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/queue-data-structure/" target="_blank" rel="noopener">Queue</a></p>
 <div class="recap"><b>จำ</b><ul><li>queue: เข้าท้าย ออกหัว</li><li>pop ตอนว่าง: ขนาดไม่เปลี่ยน (ปกติลด 1)</li><li>resize circular queue = จัดเรียงข้อมูลใหม่ตามลำดับ ไม่ใช่คัดลอกตรง ๆ</li></ul></div>
 <div class="quiz" data-ch="c5"></div>
 </section>
@@ -315,6 +323,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag i">เดินต้นไม้</span><div><p><b>in-order</b> = ซ้าย → ตัวเอง → ขวา (ใน BST ได้ค่า <b>เรียงน้อยไปมาก</b>) · <b>pre-order</b> = ตัวเอง → ซ้าย → ขวา · <b>post-order</b> = ซ้าย → ขวา → ตัวเอง · เดินทุก node ใช้ O(n)</p></div></div>
 <div class="demo"><h3>เล่น: ใส่ข้อมูลแล้วดู in-order และลองใส่ 1,2,3,4,5</h3><div id="d-bst"></div></div>
 <div class="beat"><span class="tag c">ราคา</span><div><p>ถ้าใส่ข้อมูลเรียงมา (1,2,3,4,5) ต้นไม้กลายเป็นโซ่ยาว ค้นหาเลยกลับไปเป็น O(n) ค้นหาแบบ O(log n) ได้เฉพาะตอนต้นไม้สมดุล ด่านถัดไปแก้ปัญหานี้</p></div></div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/binary-search-tree-data-structure/" target="_blank" rel="noopener">Binary search tree</a></p>
 <div class="recap"><b>จำ</b><ul><li>BST: ซ้ายน้อยกว่า ขวามากกว่า</li><li>in-order ของ BST = เรียงน้อย→มาก (ไม่ใช่ลำดับที่ใส่)</li><li>ค้นหา: สมดุล O(log n) · เลวร้ายสุด O(n)</li></ul></div>
 <div class="quiz" data-ch="c6"></div>
 </section>
@@ -334,6 +343,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <h3>ข้อ Part I: AVL ที่เก็บ 1,2,3,4 มีกี่ต้น (program ไล่ให้ดู)</h3>
 <div class="demo"><div id="d-avlenum"></div><p class="note">ราก 1 หรือ 4 ไม่ได้ เพราะอีกฝั่งมี 3 node (สูง ≥ 2) ต่างกับฝั่งว่าง (0) เกิน 1 เหลือรากเป็น 2 หรือ 3 ฝั่งละ 2 แบบ</p></div>
 <div class="exam"><b>กับดักข้อสอบ</b> ข้อ 5.34 ที่ว่า "ต้นไม้ของ AVL สูงน้อยกว่า BST เสมอ" ผิด เพราะข้อมูลบางชุดทำให้ BST สมดุลอยู่แล้ว ความสูงจึงเท่ากัน และรากของ AVL เปลี่ยนได้หลังหมุน</div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/introduction-to-avl-tree/" target="_blank" rel="noopener">AVL tree</a></p>
 <div class="recap"><b>จำ</b><ul><li>AVL: |สูงซ้าย − สูงขวา| ≤ 1 ทุก node · balance = ต่างความสูง</li><li>หมุนเพื่อกลับสมดุล · ยังเป็น BST</li><li>ใส่ = O(log n) · map[k] = O(log n)</li><li>set insert ไม่ทำให้ iterator เดิมใช้ไม่ได้</li></ul></div>
 <div class="quiz" data-ch="c7"></div>
 </section>
@@ -346,6 +356,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag p">ปัญหา</span><div><p>บางครั้งไม่ต้องการเรียงทุกตัว ขอแค่ถามว่า "ตัวสำคัญสุดตอนนี้คือใคร" บ่อย ๆ เช่น queue งานที่งานด่วนต้องมาก่อน (priority queue) AVL ทำได้ แต่ต้องเก็บความสูงและหมุนต้นไม้ ซึ่งเกินความจำเป็น</p></div></div>
 <div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Binary heap</b> คือต้นไม้ที่เติมเต็มทีละชั้นจากซ้ายไปขวา (เก็บใน array ได้ ลูกของ index i อยู่ที่ <code>2i+1</code> และ <code>2i+2</code>) มีกฎข้อเดียว ใน <b>max-heap</b> พ่อ ≥ ลูก (ใหญ่สุดอยู่ที่ราก) ใน <b>min-heap</b> พ่อ ≤ ลูก (เล็กสุดอยู่ที่ราก) heap ไม่ได้กำหนดว่าลูกซ้ายหรือขวาต้องใหญ่กว่า และมีค่าซ้ำได้</p><p><b>ใส่ (insert)</b> วางค่าใหม่ท้าย array แล้วสลับขึ้นไปเรื่อย ๆ ตราบที่ใหญ่กว่าพ่อ สลับไม่เกินความสูงของต้นไม้ จึงใช้ O(log n) <b>เอาตัวใหญ่สุดออก</b> ย้ายตัวท้ายมาวางที่ราก แล้วสลับลงกับลูกที่ใหญ่กว่าจนลงตัว (fixdown ที่ node สูง h ใช้ O(h))</p></div></div>
 <div class="demo"><h3>เล่น: insert / extract-max</h3><div id="d-heap"></div></div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/heap-data-structure/" target="_blank" rel="noopener">Heap</a></p>
 <div class="recap"><b>จำ</b><ul><li>max-heap: พ่อ ≥ ลูก ราก = ใหญ่สุด · min-heap: ราก = เล็กสุด</li><li>insert = O(log n) · fixdown ที่ความสูง h = O(h)</li><li>ใช้ทำ priority queue (ไม่ได้เรียงทุกตัวในตัวมันเอง)</li></ul></div>
 <div class="quiz" data-ch="c8"></div>
 </section>
@@ -369,6 +380,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <tr><td>Merge</td><td>O(n log n)</td><td>O(n log n)</td><td class="ok">ใช่</td><td>ดีกับ linked list</td></tr>
 <tr><td>Quick</td><td>O(n log n)</td><td>O(n²)</td><td class="no">ไม่</td><td>pivot สำคัญ</td></tr>
 <tr><td>Heap</td><td>O(n log n)</td><td>O(n log n)</td><td class="no">ไม่</td><td>ทุกกรณีเท่ากัน</td></tr></table>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/sorting-algorithms/" target="_blank" rel="noopener">Sorting algorithms</a></p>
 <div class="recap"><b>จำ</b><ul><li>ไม่เสถียร: Quick (และ Heap)</li><li>Heap sort = n log n ทุกกรณี · Quick แย่สุด n²</li><li>Linked list → Merge sort</li></ul></div>
 <div class="quiz" data-ch="c9"></div>
 </section>
@@ -391,6 +403,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
   }
 }</pre>
 <div class="demo"><h3>เล่น: ใส่ n แล้วดูต้นไม้</h3><div id="d-rt"></div></div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/divide-and-conquer/" target="_blank" rel="noopener">Divide and conquer</a> · <a href="https://www.geeksforgeeks.org/dsa/advanced-master-theorem-for-divide-and-conquer-recurrences/" target="_blank" rel="noopener">Master theorem</a></p>
 <div class="recap"><b>จำ</b><ul><li>Brute force: ลองหมด ช้าเมื่อใหญ่ · D&amp;C: แบ่ง-แก้-รวม ปัญหาย่อย "ไม่ซ้อนทับ"</li><li>2T(n/2)+n → n log n · T(n/2)+1 → log n · 4T(n/2)+n → n² · 2T(n/2)+n² → n²</li><li>closest pair: ตรวจข้ามเส้นแบ่ง</li></ul></div>
 <div class="quiz" data-ch="c10"></div>
 </section>
@@ -413,6 +426,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <h3 style="font-size:15px;color:var(--accent)">4) Matrix Chain และเกมหยิบเลขจากปลาย</h3>
 <p><b>Matrix chain</b>: ผลคูณ ABC เท่ากันไม่ว่าจะคูณ (AB)C หรือ A(BC) แต่จำนวนการคูณ scalar ต่างกันได้มาก เช่น A 10×30, B 30×5, C 5×60: (AB)C = 10·30·5 + 10·5·60 = <b>4,500</b> · A(BC) = 30·5·60 + 10·30·60 = <b>27,000</b> DP ใช้หาลำดับที่คูณน้อยที่สุด</p>
 <p><b>เกมหยิบเลขจากปลาย array</b>: สถานะคือช่วง [i..j] ที่ยังเหลือ มีประมาณ n²/2 ช่วง แต่ละช่วงคำนวณใน O(1) รวมเป็น <b>O(n²)</b></p>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/dynamic-programming/" target="_blank" rel="noopener">Dynamic programming</a></p>
 <div class="recap"><b>จำ</b><ul><li>DP ต่างจาก D&amp;C: ปัญหาย่อย "ซ้อนทับ" (D&amp;C ไม่ซ้อน)</li><li>ต้องมี Optimal Substructure</li><li>0/1 knapsack ใช้ array เดียว วนน้ำหนักจากมากไปน้อย</li><li>กริดมีสิ่งกีดขวาง: dp = บน + ซ้าย (ช่องกีดขวาง = 0)</li><li>Matrix chain: หาลำดับคูณที่คูณ scalar น้อยสุด</li></ul></div>
 <div class="quiz" data-ch="c11"></div>
 </section>
@@ -428,6 +442,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="demo"><h3>เล่น: ลองชุดเหรียญเอง</h3><div id="d-coin"></div></div>
 <div class="demo"><h3>Activity selection: เรียงตามเวลาจบ</h3><div id="d-act"></div></div>
 <p><b>Fractional กับ 0/1</b> ถุงจุ 50 มีของ (น้ำหนัก 10, มูลค่า 60), (20,100), (30,120) แบบ fractional หยิบชิ้น 10 กับ 20 เต็ม แล้วหยิบ 20/30 ของชิ้นที่สาม ได้ 60+100+80 = <b>240</b> แบบ 0/1 ถ้า greedy หยิบ 10 กับ 20 จะได้ 160 แต่คำตอบดีสุดคือ 20+30 ได้ <b>220</b></p>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/greedy-algorithms/" target="_blank" rel="noopener">Greedy algorithms</a></p>
 <div class="recap"><b>จำ</b><ul><li>Activity selection: จบเร็วสุดก่อน</li><li>Fractional knapsack greedy ได้เพราะแบ่งของได้</li><li>Coin change ทั่วไป และ 0/1 knapsack → greedy ไม่การันตี ต้อง DP</li></ul></div>
 <div class="quiz" data-ch="c12"></div>
 </section>
@@ -446,6 +461,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <h3>ตรวจ cycle และเรียงงาน (topological sort)</h3>
 <p>ใน graph มีทิศ ถ้า DFS เดินไปเจอปมที่ยังอยู่ในเส้นทางที่กำลังเดิน (สีเทา) เส้นนั้นเป็น <b>back edge</b> แปลว่ามี <b>cycle</b> ถ้าเจอปมที่เดินเสร็จแล้ว (สีดำ) ไม่นับเป็น cycle graph มีทิศที่ไม่มี cycle เรียกว่า DAG และ <b>topological sort</b> เรียงปมของ DAG ให้ทุกเส้นชี้ไปข้างหน้า ใช้จัดตารางงานที่มีลำดับก่อนหลัง หาได้โดยเรียงปมตามเวลาที่ DFS ออกจากปม จากหลังสุดไปแรกสุด</p>
 <div class="demo"><h3>เล่น: ติ๊กเพิ่มเส้น d → a แล้วดู DFS</h3><div id="d-cyc"></div></div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/graph-data-structure-and-algorithms/" target="_blank" rel="noopener">Graph</a> · <a href="https://www.geeksforgeeks.org/dsa/breadth-first-search-or-bfs-for-a-graph/" target="_blank" rel="noopener">BFS</a> · <a href="https://www.geeksforgeeks.org/dsa/depth-first-search-or-dfs-for-a-graph/" target="_blank" rel="noopener">DFS</a> · <a href="https://www.geeksforgeeks.org/dsa/topological-sorting/" target="_blank" rel="noopener">Topological sort</a></p>
 <div class="recap"><b>จำ</b><ul><li>matrix: มีทิศ (i,j)=1 คือ i→j · ไม่มีทิศ สมมาตร · พื้นที่ O(n²)</li><li>BFS: queue ทางสั้นสุด (ไม่มีน้ำหนัก) component · DFS: stack หา cycle ด้วย back edge</li><li>topological sort: ใช้กับ DAG จัดงานตามลำดับก่อนหลัง</li></ul></div>
 <div class="quiz" data-ch="c13"></div>
 </section>
@@ -458,6 +474,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <div class="beat"><span class="tag p">ปัญหา</span><div><p>มี 5 หมู่บ้าน ต้องสร้างถนนให้ไปมาหากันได้ทุกคู่ (อาจอ้อมได้) โดยเสียค่าถนนรวมน้อยสุด</p></div></div>
 <div class="beat"><span class="tag s">ทางแก้</span><div><p><b>MST (Minimum Spanning Tree)</b> คือต้นไม้ที่เชื่อมทุกปม (ใช้ n−1 เส้น ไม่มีวง) ที่น้ำหนักรวม <b>น้อยกว่าหรือเท่ากับต้นไม้ครอบคลุมอื่นทุกต้น</b> (ไม่ได้การันตีว่าทางระหว่างสองปมสั้นสุด)</p><p><b>Kruskal</b> เรียงเส้นจากถูกไปแพง แล้วหยิบทีละเส้น ถ้าปลายสองข้าง <b>อยู่คนละกลุ่ม</b> ให้เลือกเส้นนั้นและรวมสองกลุ่ม ถ้าอยู่กลุ่มเดียวกันแล้วให้ข้าม เพราะเลือกแล้วจะเกิดวง Kruskal ใช้ <b>disjoint set</b> check ว่าสองปมอยู่กลุ่มเดียวกันหรือไม่ <b>Prim</b> เริ่มจากปมเดียว แล้วขยายต้นไม้ทีละปม โดยหยิบเส้นที่ถูกที่สุดที่ออกจากต้นไม้ปัจจุบัน</p></div></div>
 <div class="demo"><h3>เล่น: Kruskal ทีละเส้น (เส้นเขียว = เลือก, เส้นแดงประ = ข้าม)</h3><div id="d-kru"></div></div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/what-is-minimum-spanning-tree-mst/" target="_blank" rel="noopener">MST</a> · <a href="https://www.geeksforgeeks.org/dsa/kruskals-minimum-spanning-tree-algorithm-greedy-algo-2/" target="_blank" rel="noopener">Kruskal</a></p>
 <div class="recap"><b>จำ</b><ul><li>Kruskal เพิ่ม "เส้น" + disjoint set · Prim เพิ่ม "ปม"</li><li>MST ใช้ n−1 เส้น น้ำหนักรวมน้อยสุด</li><li>Kruskal ข้ามเส้นที่ปลายสองข้างอยู่กลุ่มเดียวกัน</li></ul></div>
 <div class="quiz" data-ch="c14"></div>
 </section>
@@ -484,6 +501,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายตู้�
 <tr><td>ทุกคู่ปม</td><td>Floyd-Warshall</td></tr>
 <tr><td>เป็น DAG</td><td>topological sort + relax</td></tr></table>
 <div class="exam"><b>กับดักตาราง Bellman-Ford</b> เวลาคำนวณแถว k ต้องใช้ค่าของ "แถว k−1" เสมอ ไม่ใช่ค่าที่เพิ่งคำนวณในแถวเดียวกัน (เช่น แถว 2 คิดค่า B จาก A ของแถว 1)</div>
+<p class="more">ดูรูปและตัวอย่างเพิ่มที่ GeeksforGeeks (ภาษาอังกฤษ): <a href="https://www.geeksforgeeks.org/dsa/dijkstras-shortest-path-algorithm-greedy-algo-7/" target="_blank" rel="noopener">Dijkstra</a> · <a href="https://www.geeksforgeeks.org/dsa/bellman-ford-algorithm-dp-23/" target="_blank" rel="noopener">Bellman-Ford</a> · <a href="https://www.geeksforgeeks.org/dsa/floyd-warshall-algorithm-dp-16/" target="_blank" rel="noopener">Floyd-Warshall</a></p>
 <div class="recap"><b>จำ</b><ul><li>Dijkstra: ห้ามเส้นลบ · O((V+E) log V) ด้วย heap</li><li>Bellman-Ford: รับเส้นลบ ตรวจ cycle ลบได้ · แถว k จากแถว k−1</li><li>Floyd-Warshall: ทุกคู่ปม · cycle ลบ = เส้นทแยงติดลบ</li><li>DAG: topological sort แล้วคำนวณ linear</li></ul></div>
 <div class="quiz" data-ch="c15"></div>
 </section>
