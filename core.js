@@ -27,7 +27,7 @@ function updateProgress(){
   var m=$('#mistakeCount');if(m)m.textContent=mistakes().length;
 }
 function mistakes(){var out=[];Object.keys(Q).forEach(function(ch){Q[ch].forEach(function(q){if(S.ans[q.id]&&S.ans[q.id].ok===false)out.push(q)})});return out}
-function record(q,ok){S.ans[q.id]={ok:ok};save();updateProgress()}
+function record(q,ok,pick){S.ans[q.id]={ok:ok,p:pick};save();updateProgress()}
 
 /* ---------- nav ---------- */
 (function(){
@@ -55,19 +55,25 @@ W.renderQuiz=function(box,list,opt){
     card.innerHTML='<div class="qn">ข้อ '+(qi+1)+(q.s?' <span class="src">ข้อสอบ 2023 · '+q.s+'</span>':'')+(q.type==='fill'?' <span class="src fillt">เติมคำ</span>':'')+'</div><div class="qt">'+q.q+'</div>';
     var fb=h('div',{class:'fb',role:'status','aria-live':'polite'});
     var done=false;
-    function finish(ok,yours){
+    function show(ok){
       done=true;
       fb.className='fb show '+(ok?'good':'bad');
       fb.innerHTML='<b>'+(ok?'ถูก':'ยังไม่ใช่')+'</b> '+(q.type==='fill'&&!ok?'เฉลย: <code>'+q.ans[0]+'</code> · ':'')+q.w;
-      record(q,ok);
+    }
+    function finish(ok,pick){
+      show(ok);
+      record(q,ok,pick);
       if(opt.onAnswer)opt.onAnswer(q,ok);
     }
+    /* restore a saved answer (chapter quizzes only) */
+    var saved=opt.restore?S.ans[q.id]:null;
     if(q.type==='fill'){
       var row=h('div',{class:'row'});
       var inp=h('input',{type:'text',id:'f-'+q.id+'-'+Math.random().toString(36).slice(2,5),'aria-label':'คำตอบ','placeholder':'พิมพ์คำตอบ'});
       var go=h('button',{type:'button'},'ตอบ');
-      function submit(){if(done||!inp.value.trim())return;var v=norm(inp.value);var ok=q.ans.some(function(a){return norm(a)===v});inp.disabled=true;go.disabled=true;finish(ok)}
+      function submit(){if(done||!inp.value.trim())return;var v=norm(inp.value);var ok=q.ans.some(function(a){return norm(a)===v});inp.disabled=true;go.disabled=true;finish(ok,inp.value)}
       go.addEventListener('click',submit);inp.addEventListener('keydown',function(e){if(e.key==='Enter')submit()});
+      if(saved){inp.value=typeof saved.p==='string'?saved.p:(saved.ok?q.ans[0]:'');inp.disabled=true;go.disabled=true;show(saved.ok)}
       row.appendChild(inp);row.appendChild(go);card.appendChild(row);
     }else{
       var ob=h('div',{class:'opts'});
@@ -77,10 +83,16 @@ W.renderQuiz=function(box,list,opt){
           if(done)return;
           $$('.opt',ob).forEach(function(x,xi){x.disabled=true;if(xi===q.a)x.classList.add('right');});
           if(oi!==q.a)b.classList.add('wrong');
-          finish(oi===q.a);
+          finish(oi===q.a,oi);
         });
         ob.appendChild(b);
       });
+      if(saved){
+        /* answers saved before this change have no pick: a right one must have been q.a */
+        var pk=typeof saved.p==='number'?saved.p:(saved.ok?q.a:-1);
+        $$('.opt',ob).forEach(function(x,xi){x.disabled=true;if(xi===q.a)x.classList.add('right');if(xi===pk&&pk!==q.a)x.classList.add('wrong')});
+        show(saved.ok);
+      }
       card.appendChild(ob);
     }
     card.appendChild(fb);
@@ -94,9 +106,9 @@ function mountChapter(el){
   var holder=h('div');el.innerHTML='';
   var head=h('div',{class:'qhead'},'<b>ลองตอบก่อนดูเฉลย</b> <span>'+list.length+' ข้อ · ตอบแล้วเฉลยอธิบายทันที</span>');
   el.appendChild(head);el.appendChild(holder);
-  var again=btn('ทำด่านนี้ใหม่',function(){list.forEach(function(q){delete S.ans[q.id]});save();updateProgress();renderQuiz(holder,list)},true);
+  var again=btn('ทำด่านนี้ใหม่',function(){list.forEach(function(q){delete S.ans[q.id]});save();updateProgress();renderQuiz(holder,list,{restore:true})},true);
   var wrap=h('div',{class:'row'});wrap.appendChild(again);el.appendChild(wrap);
-  renderQuiz(holder,list);
+  renderQuiz(holder,list,{restore:true});
 }
 $$('.quiz[data-ch]').forEach(mountChapter);
 
