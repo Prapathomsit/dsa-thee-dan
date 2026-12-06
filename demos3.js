@@ -8,7 +8,7 @@ function fmtD(x){return x===INF?'∞':String(x)}
   var m=$('#d-fib');if(!m)return;
   m.innerHTML='<div class="row"><label for="fN">F(n), n =</label><input id="fN" type="range" min="2" max="30" value="10"><b id="fV" class="mono"></b></div><div class="grid2" style="margin-top:10px"><div class="box"><h4>เรียกซ้ำตรง ๆ</h4><p class="mono" id="fA"></p><p class="note">F(n)=F(n−1)+F(n−2) คำนวณ F(3) ซ้ำแล้วซ้ำอีก</p></div><div class="box"><h4>จดคำตอบไว้ (DP / memo)</h4><p class="mono" id="fB"></p><p class="note">แต่ละ F(k) คำนวณครั้งเดียว</p></div></div>';
   function naive(n){var c=0;(function f(x){c++;if(x>1){f(x-1);f(x-2)}})(n);return c}
-  function draw(){var n=+$('#fN').value;$('#fV').textContent='n = '+n;$('#fA').textContent='เรียกฟังก์ชัน '+naive(n).toLocaleString('en')+' ครั้ง';$('#fB').textContent='คำนวณ '+(n+1)+' ค่า'}
+  function draw(){var n=+$('#fN').value;$('#fV').textContent='n = '+n;$('#fA').textContent='เรียก function '+naive(n).toLocaleString('en')+' ครั้ง';$('#fB').textContent='คำนวณ '+(n+1)+' ค่า'}
   $('#fN').addEventListener('input',draw);draw();
 })();
 
@@ -21,7 +21,7 @@ function fmtD(x){return x===INF?'∞':String(x)}
     for(var r=0;r<R;r++){dp.push([]);for(var c=0;c<C;c++){var v;if(ob[r+','+c])v=0;else if(r===0&&c===0)v=1;else v=(r?dp[r-1][c]:0)+(c?dp[r][c-1]:0);dp[r].push(v)}}
     for(r=0;r<R;r++){s+='<div class="grow">';for(c=0;c<C;c++){var o=ob[r+','+c];s+='<button type="button" class="gc'+(o?' x':'')+'" data-r="'+r+'" data-c="'+c+'" aria-label="ช่อง '+r+','+c+'">'+(o?'X':dp[r][c])+'</button>'}s+='</div>'}
     $('#gView').innerHTML=s;
-    $('#gMsg').textContent='dp[r][c] = dp[บน] + dp[ซ้าย] (ช่อง X = 0) · ไปถึงมุมขวาล่างได้ '+dp[R-1][C-1]+' เส้นทาง · ใช้เวลา O(แถว×หลัก)';
+    $('#gMsg').textContent='dp[r][c] = dp[บน] + dp[ซ้าย] และช่อง X เป็น 0 ไปถึงมุมขวาล่างได้ '+dp[R-1][C-1]+' เส้นทาง ใช้เวลา O(แถว×หลัก)';
     $$('.gc',m).forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-r')+','+b.getAttribute('data-c');if(k==='0,0'||k===(R-1)+','+(C-1))return;if(ob[k])delete ob[k];else ob[k]=1;draw()})});
   }
   draw();
@@ -47,10 +47,10 @@ function fmtD(x){return x===INF?'∞':String(x)}
   var A=[1,5,11,5],T=11,tab=[];
   tab.push([true].concat(new Array(T).fill(false)));
   for(var i=0;i<A.length;i++){var row=[];for(var s=0;s<=T;s++)row.push(tab[i][s]||(s>=A[i]&&tab[i][s-A[i]]));tab.push(row)}
-  var h2='<p class="note" style="margin-top:0">เซต {1, 5, 11, 5} รวม 22 → ต้องหา subset ที่รวมได้ 11 · ช่อง ✓ = ใช้ i ตัวแรกแล้วทำผลรวม s ได้</p><div class="scroll"><table class="mono"><tr><th>ใช้กี่ตัว</th>';
+  var h2='<p class="note" style="margin-top:0">set {1, 5, 11, 5} รวมได้ 22 จึงต้องหา subset ที่รวมได้ 11 ช่อง ✓ แปลว่าใช้ i ตัวแรกแล้วได้ผลรวม s</p><div class="scroll"><table class="mono"><tr><th>ใช้กี่ตัว</th>';
   for(s=0;s<=T;s++)h2+='<th>'+s+'</th>';h2+='</tr>';
   tab.forEach(function(r,i){h2+='<tr><th>'+(i?i+' (เพิ่ม '+A[i-1]+')':'0')+'</th>';r.forEach(function(v){h2+='<td'+(v?' class="ch"':'')+'>'+(v?'✓':'·')+'</td>'});h2+='</tr>'});
-  m.innerHTML=h2+'</table></div><p class="msg">dp[i][s] = dp[i−1][s] หรือ dp[i−1][s−ค่าตัวที่ i] · คอลัมน์ s = 11 แถวสุดท้ายเป็น '+(tab[A.length][T]?'✓ → แบ่งได้ (เช่น {11} กับ {1,5,5})':'· → แบ่งไม่ได้')+'</p>';
+  m.innerHTML=h2+'</table></div><p class="msg">dp[i][s] = dp[i−1][s] หรือ dp[i−1][s−ค่าตัวที่ i] ช่องคอลัมน์ s = 11 ในแถวสุดท้ายเป็น '+(tab[A.length][T]?'✓ จึงแบ่งได้ (เช่น {11} กับ {1,5,5})':'· จึงแบ่งไม่ได้')+'</p>';
 })();
 
 /* ===== ด่าน 12: greedy ===== */
@@ -62,7 +62,7 @@ function fmtD(x){return x===INF?'∞':String(x)}
     var srt=coins.slice().sort(function(a,b){return b-a}),g=[],r=A;srt.forEach(function(c){while(r>=c){g.push(c);r-=c}});
     var dp=[0],par=[];for(var a=1;a<=A;a++){dp[a]=INF;coins.forEach(function(c){if(a>=c&&dp[a-c]+1<dp[a]){dp[a]=dp[a-c]+1;par[a]=c}})}
     var best=[];if(dp[A]<INF){var x=A;while(x>0){best.push(par[x]);x-=par[x]}}
-    $('#cOut').innerHTML='<p><b>Greedy</b> (หยิบเหรียญใหญ่สุดก่อน): '+(r?'ทอนไม่ครบ (เหลือ '+r+')':g.join(' + ')+' = '+g.length+' เหรียญ')+'</p><p><b>DP</b> (ดีที่สุดจริง): '+(dp[A]<INF?best.join(' + ')+' = '+dp[A]+' เหรียญ':'ทำไม่ได้')+'</p><p class="'+((!r&&g.length===dp[A])?'ok':'no')+'">'+((!r&&g.length===dp[A])?'ชุดนี้ greedy ได้ผลเท่ากับ DP':'ชุดนี้ greedy พลาด → ต้องใช้ DP')+'</p>';
+    $('#cOut').innerHTML='<p><b>Greedy</b> (หยิบเหรียญใหญ่สุดก่อน): '+(r?'ทอนไม่ครบ (เหลือ '+r+')':g.join(' + ')+' = '+g.length+' เหรียญ')+'</p><p><b>DP</b> (ดีที่สุดจริง): '+(dp[A]<INF?best.join(' + ')+' = '+dp[A]+' เหรียญ':'ทำไม่ได้')+'</p><p class="'+((!r&&g.length===dp[A])?'ok':'no')+'">'+((!r&&g.length===dp[A])?'ชุดนี้ greedy ได้ผลเท่ากับ DP':'ชุดนี้ greedy พลาด ต้องใช้ DP')+'</p>';
   }
   $('#cGo').addEventListener('click',go);go();
 })();
@@ -77,11 +77,11 @@ function fmtD(x){return x===INF?'∞':String(x)}
   m.innerHTML='<p class="note" style="margin-top:0">เรียงตามเวลา "จบ" แล้วหยิบอันที่เริ่มหลังจากอันที่เลือกล่าสุดจบ · ที่เลือก: '+pick.map(function(x){return '('+x[0]+','+x[1]+')'}).join(' → ')+' = '+pick.length+' กิจกรรม</p>'+s+'</svg>';
 })();
 
-/* ===== ด่าน 13: กราฟพื้นฐาน ===== */
+/* ===== ด่าน 13: graph พื้นฐาน ===== */
 (function(){
   var m=$('#d-adj');if(!m)return;
   var N={1:[60,70],2:[180,40],3:[180,150],4:[310,70],5:[420,130]},E=[[1,2],[1,3],[2,4],[3,4],[4,5]],dir=true;
-  m.innerHTML='<div class="row"><label><input type="radio" name="gd" id="gdD" checked> กราฟมีทิศ</label><label><input type="radio" name="gd" id="gdU"> กราฟไม่มีทิศ</label></div><div class="grid2" style="margin-top:10px"><div id="aG"></div><div id="aM" class="scroll"></div></div><p id="aT" class="msg"></p>';
+  m.innerHTML='<div class="row"><label><input type="radio" name="gd" id="gdD" checked> graph มีทิศ</label><label><input type="radio" name="gd" id="gdU"> graph ไม่มีทิศ</label></div><div class="grid2" style="margin-top:10px"><div id="aG"></div><div id="aM" class="scroll"></div></div><p id="aT" class="msg"></p>';
   function draw(){
     $('#aG').innerHTML=gsvg(N,E.map(function(e){return [e[0],e[1],null]}),{dir:dir,w:480,h:190,noW:true});
     var M=[];for(var i=0;i<5;i++){M.push([0,0,0,0,0])}
@@ -89,7 +89,7 @@ function fmtD(x){return x===INF?'∞':String(x)}
     var t='<table class="mono"><tr><th>จาก\\ไป</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>';
     M.forEach(function(r,i){t+='<tr><th>'+(i+1)+'</th>';r.forEach(function(v,j){t+='<td'+(v?' class="ch"':'')+'>'+v+'</td>'});t+='</tr>'});
     $('#aM').innerHTML=t+'</table>';
-    $('#aT').textContent=dir?'มีทิศ: ช่อง (i,j)=1 แปลว่ามีเส้นจาก i ไป j · ช่อง (2,4)=1 แต่ (4,2)=0 → ไม่สมมาตร · พื้นที่ n×n = O(n²)':'ไม่มีทิศ: เส้น 2–4 ใช้ได้สองทาง → (2,4) และ (4,2) เป็น 1 ทั้งคู่ → ตารางสมมาตร · พื้นที่ O(n²)';
+    $('#aT').textContent=dir?'graph มีทิศ ช่อง (i,j) = 1 แปลว่ามีเส้นจาก i ไป j ช่อง (2,4) = 1 แต่ (4,2) = 0 ตารางจึงไม่สมมาตร ใช้พื้นที่ n×n = O(n²)':'graph ไม่มีทิศ เส้น 2–4 ใช้ได้สองทาง ช่อง (2,4) และ (4,2) จึงเป็น 1 ทั้งคู่ และตารางสมมาตร ใช้พื้นที่ O(n²)';
   }
   $('#gdD').addEventListener('change',function(){dir=true;draw()});$('#gdU').addEventListener('change',function(){dir=false;draw()});
   draw();
@@ -99,8 +99,8 @@ function fmtD(x){return x===INF?'∞':String(x)}
   var m=$('#d-trav');if(!m)return;
   var N={1:[240,30],2:[120,100],3:[360,100],4:[60,180],5:[190,180],6:[320,180],7:[430,180]},E=[[1,2],[1,3],[2,4],[2,5],[3,6],[3,7],[5,6]],adj={};
   for(var k=1;k<=7;k++)adj[k]=[];E.forEach(function(e){adj[e[0]].push(e[1]);adj[e[1]].push(e[0])});for(k in adj)adj[k].sort();
-  function bfs(){var f=[],q=[1],vis={1:1},order=[],lvl={1:0};f.push({cur:null,cont:q.slice(),order:order.slice(),note:'เริ่ม: ใส่ปม 1 ลงคิว',lvl:{1:0}});
-    while(q.length){var u=q.shift();order.push(u);var add=[];adj[u].forEach(function(v){if(!vis[v]){vis[v]=1;lvl[v]=lvl[u]+1;q.push(v);add.push(v)}});f.push({cur:u,cont:q.slice(),order:order.slice(),note:'ดึง '+u+' ออกจากคิว (ระดับ '+lvl[u]+')'+(add.length?' · ใส่เพื่อนบ้านที่ยังไม่เคยเห็น '+add.join(', ')+' ท้ายคิว':' · ไม่มีเพื่อนบ้านใหม่'),lvl:JSON.parse(JSON.stringify(lvl))})}
+  function bfs(){var f=[],q=[1],vis={1:1},order=[],lvl={1:0};f.push({cur:null,cont:q.slice(),order:order.slice(),note:'เริ่ม: ใส่ปม 1 ลง queue',lvl:{1:0}});
+    while(q.length){var u=q.shift();order.push(u);var add=[];adj[u].forEach(function(v){if(!vis[v]){vis[v]=1;lvl[v]=lvl[u]+1;q.push(v);add.push(v)}});f.push({cur:u,cont:q.slice(),order:order.slice(),note:'ดึง '+u+' ออกจาก queue (ระดับ '+lvl[u]+')'+(add.length?' · ใส่เพื่อนบ้านที่ยังไม่เคยเห็น '+add.join(', ')+' ท้าย queue':' · ไม่มีเพื่อนบ้านใหม่'),lvl:JSON.parse(JSON.stringify(lvl))})}
     f.push({cur:null,cont:[],order:order.slice(),note:'เสร็จ: ลำดับ '+order.join(' → ')+' (ไปทีละระดับ)',lvl:lvl});return f}
   function dfs(){var f=[],order=[],path=[],vis={};
     (function go(u){vis[u]=1;order.push(u);path.push(u);f.push({cur:u,cont:path.slice(),order:order.slice(),note:'เข้าปม '+u+' (ดำดิ่งต่อทันที)'});
@@ -111,7 +111,7 @@ function fmtD(x){return x===INF?'∞':String(x)}
   function draw(){
     var f=fr[fi],nc={};f.order.forEach(function(v){nc[v]='done'});(f.cont||[]).forEach(function(v){if(nc[v]!=='done')nc[v]='wait'});if(f.cur)nc[f.cur]='on';
     $('#tG').innerHTML=gsvg(N,E.map(function(e){return [e[0],e[1],null]}),{w:480,h:220,noW:true,nc:nc,sub:f.lvl&&mode==='bfs'?f.lvl:undefined});
-    $('#tC').textContent=(mode==='bfs'?'คิว (หน้า→หลัง): ':'stack/สายที่กำลังเดิน (ล่าง→บน): ')+(f.cont.length?f.cont.join(' , '):'(ว่าง)')+'   |   ลำดับที่เยี่ยมแล้ว: '+f.order.join(' → ');
+    $('#tC').textContent=(mode==='bfs'?'queue (หน้า→หลัง): ':'stack/สายที่กำลังเดิน (ล่าง→บน): ')+(f.cont.length?f.cont.join(' , '):'(ว่าง)')+'   |   ลำดับที่เยี่ยมแล้ว: '+f.order.join(' → ');
     $('#tMs').textContent='ก้าว '+fi+'/'+(fr.length-1)+' · '+f.note+(mode==='bfs'?' · เลขเหนือปม = ระดับ (จำนวนเส้นจากปม 1)':'');
   }
   function build(){mode=$('#tM').value;fr=mode==='bfs'?bfs():dfs();fi=0;draw()}
@@ -129,10 +129,10 @@ function fmtD(x){return x===INF?'∞':String(x)}
     (function go(u){col[u]=1;log.push('เข้า '+u+' (สีเทา = อยู่ในสายที่กำลังเดิน)');
       adj[u].forEach(function(v){var idx=E.findIndex(function(e){return e[0]===u&&e[1]===v});
         if(!col[v])go(v);
-        else if(col[v]===1){found=true;ec[idx]='no';log.push('เดิน '+u+' → '+v+': '+v+' ยังเป็นสีเทา (อยู่ในสายเดิน) → <b>back edge → มี cycle</b>')}
-        else log.push('เดิน '+u+' → '+v+': '+v+' เสร็จไปแล้ว (สีดำ) → ไม่ใช่ cycle แค่ไปเจอปมที่เคยทำเสร็จ')});
+        else if(col[v]===1){found=true;ec[idx]='no';log.push('เดิน '+u+' → '+v+': '+v+' ยังเป็นสีเทา (อยู่ในเส้นทางที่กำลังเดิน) เส้นนี้จึงเป็น <b>back edge และมี cycle</b>')}
+        else log.push('เดิน '+u+' → '+v+': '+v+' เสร็จไปแล้ว (สีดำ) จึงไม่ใช่ cycle แค่เดินไปเจอปมที่เคยทำเสร็จ')});
       col[u]=2;fin.push(u);log.push('ออกจาก '+u+' (ปิดเป็นสีดำ)')})('a');
-    log.push(found?'<b>สรุป: เจอ back edge จึงมี cycle (จัด topological order ไม่ได้)</b>':'<b>สรุป: ไม่เจอ back edge → ไม่มี cycle · topological order = เรียงลำดับ "ออก" กลับด้าน = '+fin.slice().reverse().join(' → ')+'</b>');
+    log.push(found?'<b>สรุป: เจอ back edge จึงมี cycle (จัด topological order ไม่ได้)</b>':'<b>สรุป: ไม่เจอ back edge จึงไม่มี cycle topological order คือลำดับที่ออกจากปม เรียงกลับด้าน ได้ '+fin.slice().reverse().join(' → ')+'</b>');
     $('#cyG').innerHTML=gsvg(N,E.map(function(e){return [e[0],e[1],null]}),{dir:true,w:420,h:260,noW:true,ec:ec});
     var ol=$('#cyL');ol.innerHTML='';log.forEach(function(t){ol.appendChild(h('li',null,t))});
   }
@@ -154,8 +154,8 @@ function fmtD(x){return x===INF?'∞':String(x)}
   function step(){
     if(acc===Object.keys(N).length-1||i>=ord.length)return false;
     var idx=ord[i++],e=E[idx],a=find(e[0]),b=find(e[1]);
-    if(a===b){ec[idx]='no';log.push(e[0]+'–'+e[1]+' ('+e[2]+'): '+e[0]+' กับ '+e[1]+' อยู่กลุ่มเดียวกันแล้ว → ข้าม (ไม่งั้นเกิดวง)')}
-    else{par[a]=b;ec[idx]='ok';acc++;tot+=e[2];log.push(e[0]+'–'+e[1]+' ('+e[2]+'): ต่างกลุ่ม → เลือก แล้วรวมสองกลุ่มเป็นหนึ่ง')}
+    if(a===b){ec[idx]='no';log.push(e[0]+'–'+e[1]+' ('+e[2]+'): '+e[0]+' กับ '+e[1]+' อยู่กลุ่มเดียวกันแล้ว จึงข้าม เพราะเลือกแล้วจะเกิดวง')}
+    else{par[a]=b;ec[idx]='ok';acc++;tot+=e[2];log.push(e[0]+'–'+e[1]+' ('+e[2]+'): อยู่คนละกลุ่ม จึงเลือกเส้นนี้และรวมสองกลุ่มเข้าด้วยกัน')}
     if(acc===Object.keys(N).length-1)log.push('ครบ n−1 = '+acc+' เส้น เสร็จ น้ำหนัก MST = '+tot);
     draw();return true;
   }
@@ -181,7 +181,7 @@ function fmtD(x){return x===INF?'∞':String(x)}
     var b=null;ord.forEach(function(k){if(!done[k]&&dist[k]<INF&&(b===null||dist[k]<dist[b]))b=k});
     if(b===null){log.push('ไม่เหลือปมที่ไปถึงได้ จบ');draw();return false}
     done[b]=1;cur=b;var msg=['ปิด '+b+' (ระยะ '+dist[b]+')'];ec={};
-    E.forEach(function(e,i){if(e[0]===b){var nd=dist[b]+e[2];if(nd<dist[e[1]]){msg.push('คลาย '+b+'→'+e[1]+': '+dist[b]+'+'+e[2]+' = '+nd+' ดีกว่า '+fmtD(dist[e[1]])+' → อัปเดต');dist[e[1]]=nd;ec[i]='ok'}else{msg.push('คลาย '+b+'→'+e[1]+': '+nd+' ไม่ดีกว่า '+fmtD(dist[e[1]]));ec[i]='no'}}});
+    E.forEach(function(e,i){if(e[0]===b){var nd=dist[b]+e[2];if(nd<dist[e[1]]){msg.push('คลาย '+b+'→'+e[1]+': '+dist[b]+'+'+e[2]+' = '+nd+' ดีกว่า '+fmtD(dist[e[1]])+' → update');dist[e[1]]=nd;ec[i]='ok'}else{msg.push('คลาย '+b+'→'+e[1]+': '+nd+' ไม่ดีกว่า '+fmtD(dist[e[1]]));ec[i]='no'}}});
     log.push(msg.join(' · '));draw();return true;
   }
   $('#djN').addEventListener('click',step);$('#djA').addEventListener('click',function(){while(step()){}});$('#djR').addEventListener('click',init);
@@ -196,7 +196,7 @@ function fmtD(x){return x===INF?'∞':String(x)}
   for(var k=1;k<=5;k++){var p=rows[k-1],c={},w={};O.forEach(function(v){c[v]=p[v]});E.forEach(function(e){if(p[e[0]]!==INF&&p[e[0]]+e[2]<c[e[1]]){c[e[1]]=p[e[0]]+e[2];w[e[1]]=e[1]+' = '+e[0]+'(แถวก่อน '+p[e[0]]+') + ('+e[2]+') = '+c[e[1]]}});rows.push(c);why.push(w)}
   var shown=0;
   m.innerHTML='<div id="bfG"></div><div class="row" style="margin:8px 0"><button type="button" id="bfN">แสดงแถวถัดไป</button><button type="button" class="alt" id="bfA">แสดงทั้งหมด</button><button type="button" class="alt" id="bfR">เริ่มใหม่</button></div><div class="scroll"><table id="bfT" class="mono"></table></div><ul id="bfW" class="logbox"></ul>';
-  $('#bfG').innerHTML=gsvg(N,E,{dir:true,w:520,h:270,label:'กราฟข้อสอบ Part I ข้อ 4'});
+  $('#bfG').innerHTML=gsvg(N,E,{dir:true,w:520,h:270,label:'graph ข้อสอบ Part I ข้อ 4'});
   function draw(){
     var t='<tr><th>k</th>'+O.map(function(v){return '<th>'+v+'</th>'}).join('')+'</tr>';
     for(var i=0;i<=shown;i++){t+='<tr><th>'+i+'</th>'+O.map(function(v){var ch=i>0&&rows[i][v]!==rows[i-1][v];return '<td'+(ch?' class="ch"':'')+'>'+fmtD(rows[i][v])+'</td>'}).join('')+'</tr>'}
@@ -213,6 +213,6 @@ function fmtD(x){return x===INF?'∞':String(x)}
   var init=D.map(function(r){return r.slice()});
   for(var k=0;k<3;k++)for(var i=0;i<3;i++)for(var j=0;j<3;j++)if(D[i][k]+D[k][j]<D[i][j])D[i][j]=D[i][k]+D[k][j];
   function tbl(M,diag){var t='<table class="mono"><tr><th></th>'+V.map(function(v){return '<th>'+v+'</th>'}).join('')+'</tr>';M.forEach(function(r,i){t+='<tr><th>'+V[i]+'</th>'+r.map(function(x,j){return '<td'+(diag&&i===j&&x<0?' class="ch neg"':'')+'>'+fmtD(x)+'</td>'}).join('')+'</tr>'});return t+'</table>'}
-  m.innerHTML='<p class="note" style="margin-top:0">กราฟ A→B 1, B→C −3, C→A 1 (วนรอบ A→B→C→A รวม 1−3+1 = −1 เป็น cycle ลบ)</p><div class="grid2"><div><h4>ตารางเริ่มต้น (เส้นตรง)</h4>'+tbl(init,false)+'</div><div><h4>หลัง Floyd-Warshall (3 รอบ k)</h4>'+tbl(D,true)+'</div></div><p class="msg">เส้นทแยงมีค่าติดลบ (เช่น D[A][A] = '+D[0][0]+') → เดินออกจาก A แล้ววนกลับ A ได้ค่าน้อยกว่า 0 → มี cycle ลบ</p>';
+  m.innerHTML='<p class="note" style="margin-top:0">graph A→B 1, B→C −3, C→A 1 (วนรอบ A→B→C→A รวม 1−3+1 = −1 เป็น cycle ลบ)</p><div class="grid2"><div><h4>ตารางเริ่มต้น (เส้นตรง)</h4>'+tbl(init,false)+'</div><div><h4>หลัง Floyd-Warshall (3 รอบ k)</h4>'+tbl(D,true)+'</div></div><p class="msg">เส้นทแยงมีค่าติดลบ (เช่น D[A][A] = '+D[0][0]+') แปลว่าเดินออกจาก A แล้ววนกลับ A ได้ระยะน้อยกว่า 0 จึงมี cycle ลบ</p>';
 })();
 })();

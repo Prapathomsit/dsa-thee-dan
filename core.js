@@ -12,7 +12,7 @@ try{var raw=JSON.parse(localStorage.getItem('dsa2')||'{}');if(raw&&raw.ans)S=raw
 function save(){try{localStorage.setItem('dsa2',JSON.stringify(S))}catch(e){}}
 
 /* ---------- chapters ---------- */
-var CHAPS=[['c0','ศัพท์'],['c1','นับก้าว'],['c2','vector'],['c3','linked list'],['c4','stack'],['c5','queue'],['c6','BST'],['c7','AVL'],['c8','heap'],['c9','sorting'],['c10','แบ่งแล้วชนะ'],['c11','DP'],['c12','greedy'],['c13','กราฟ'],['c14','MST'],['c15','ทางสั้นสุด'],['c16','สอบจำลอง']];
+var CHAPS=[['c0','ศัพท์'],['c1','นับก้าว'],['c2','vector'],['c3','linked list'],['c4','stack'],['c5','queue'],['c6','BST'],['c7','AVL'],['c8','heap'],['c9','sorting'],['c10','แบ่งแล้วชนะ'],['c11','DP'],['c12','greedy'],['c13','graph'],['c14','MST'],['c15','ทางสั้นสุด'],['c16','สอบจำลอง']];
 var Q=W.QUIZ||{};
 Object.keys(Q).forEach(function(ch){Q[ch].forEach(function(q,i){q.id=ch+'-'+i;q.ch=ch})});
 
@@ -189,7 +189,7 @@ W.treeSvg=function(root,small,o){
 var gid=0;
 W.gsvg=function(nodes,edges,o){
   o=o||{};gid++;var R=o.r||19,w=o.w||520,hh=o.h||260,mid='mk'+gid;
-  var s='<svg class="gsvg" viewBox="0 0 '+w+' '+hh+'" role="img" aria-label="'+(o.label||'กราฟ')+'">';
+  var s='<svg class="gsvg" viewBox="0 0 '+w+' '+hh+'" role="img" aria-label="'+(o.label||'graph')+'">';
   if(o.dir)s+='<defs><marker id="'+mid+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>';
   edges.forEach(function(e,i){
     var a=nodes[e[0]],b=nodes[e[1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L;

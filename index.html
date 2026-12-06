@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* layout idea: สมุดกระดาษกราฟ เดินทีละด่าน แต่ละด่านเป็นการ์ดเรื่องเล่า → ตัวจำลอง → ข้อสอบ */
+/* layout idea: สมุดกระดาษ graph เดินทีละด่าน แต่ละด่านเป็นการ์ดเรื่องเล่า → ตัวจำลอง → ข้อสอบ */
 :root{--paper:#f2f5fa;--card:#ffffff;--ink:#14213d;--mute:#51607a;--line:#cbd5e4;--accent:#2b59c3;--hi:#ffe27a;--good:#1b7f56;--bad:#c0392b;--warn:#a65f00;--soft:#e6edfb;--on:#ffffff;--grid:rgba(43,89,195,.07);--font:'IBM Plex Sans Thai',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0e1523;--card:#161f31;--ink:#e6edf7;--mute:#9fb0cb;--line:#2b3a55;--accent:#8aa9ff;--hi:#5c4a00;--good:#4fd09a;--bad:#ff8b7b;--warn:#f0b35a;--soft:#1d2a47;--on:#0e1523;--grid:rgba(138,169,255,.07);color-scheme:dark}}
 :root[data-theme="dark"]{--paper:#0e1523;--card:#161f31;--ink:#e6edf7;--mute:#9fb0cb;--line:#2b3a55;--accent:#8aa9ff;--hi:#5c4a00;--good:#4fd09a;--bad:#ff8b7b;--warn:#f0b35a;--soft:#1d2a47;--on:#0e1523;--grid:rgba(138,169,255,.07);color-scheme:dark}
@@ -42,7 +42,7 @@ h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
 </style>
 <div class="eyebrow">2110328 · FINAL · 8 ธ.ค. · ปรนัย + เติมคำ</div>
 <h1>DSA ทีละด่าน<br>จาก Array ไปจนถึง Dijkstra</h1>
-<p>เรียงจากง่ายไปยาก แต่ละด่านเล่าว่า "ปัญหาคืออะไร → เครื่องมือใหม่แก้ยังไง → มันมีข้อเสียอะไร → จึงต้องมีด่านต่อไป" เนื้อหาครอบคลุมหัวข้อที่ข้อสอบ DSA ออกทั้งหมด ข้อสอบ 2023 ใช้เป็นตัวอย่างแนวข้อสอบเท่านั้น</p>
+<p>เรียงจากง่ายไปยาก แต่ละด่านเริ่มจากปัญหาหนึ่งข้อ บอกว่าเครื่องมือใหม่แก้มันยังไง และมีข้อเสียตรงไหน ข้อเสียนั้นคือปัญหาของด่านถัดไป เนื้อหาครอบคลุมทุกหัวข้อที่ข้อสอบ DSA ออก ข้อสอบ 2023 ใช้เป็นตัวอย่างแนวข้อสอบเท่านั้น</p>
 <div class="how"><div><b>1 · อ่านเรื่อง</b>อ่านสั้น ๆ ดูภาพ</div><div><b>2 · เล่นตัวจำลอง</b>กดปุ่มดูมันทำงานทีละก้าว</div><div><b>3 · ตอบข้อสอบ</b>ตอบก่อน แล้วค่อยดูเฉลย</div><div><b>4 · ทบทวนข้อผิด</b>ด่านสุดท้ายมีสอบจำลอง</div></div>
 </header>
 
@@ -192,21 +192,21 @@ svg text{fill:var(--ink);font-family:var(--font)}
 <div><b>n</b>จำนวนข้อมูลทั้งหมด เช่น มี 1,000 ชื่อ n = 1,000</div>
 <div><b>ก้าว (step)</b>งานเล็ก ๆ หนึ่งอย่าง เช่น เปรียบเทียบสองค่า หรือบวกหนึ่งครั้ง</div>
 <div><b>O, Ω, Θ</b>วัดว่าจำนวนก้าวโตตาม n แบบไหน O = เพดาน (ไม่ช้าไปกว่านี้) Ω = พื้น (ไม่เร็วไปกว่านี้) Θ = ตรงเป๊ะ</div>
-<div><b>แย่สุด / ดีสุด / เฉลี่ย</b>แย่สุด (worst) คือกรณีที่ข้อมูลหน้าตาแย่สุดสำหรับวิธีนั้น</div>
+<div><b>แย่สุด / ดีสุด / เฉลี่ย</b>แย่สุด (worst) คือข้อมูลชุดที่ทำให้วิธีนั้นใช้ก้าวมากที่สุด ดีสุด (best) คือชุดที่ใช้ก้าวน้อยที่สุด เฉลี่ย (average) คือค่าเฉลี่ยของทุกชุด</div>
 <div><b>index / ช่อง</b>เลขที่ของช่องใน array เริ่มนับที่ 0</div>
 <div><b>pointer</b>ตัวเก็บ "ที่อยู่" ของข้อมูลอื่น เหมือนกระดาษจดเลขที่บ้าน</div>
-<div><b>node (โหนด/ปม)</b>กล่องหนึ่งใบ เก็บค่า และอาจมี pointer ไปหากล่องอื่น</div>
+<div><b>node (ปม)</b>กล่องหนึ่งใบ เก็บค่า และอาจมี pointer ไปหากล่องอื่น</div>
 <div><b>iterator</b>ตัวชี้ตำแหน่งใน container ของ STL ใช้ไล่ดูข้อมูล</div>
 <div><b>valid / invalid</b>iterator ที่ยังชี้ถูกที่ = valid ถ้าชี้ที่ที่ข้อมูลหายไปแล้ว = invalid (ใช้ต่อไม่ได้)</div>
 <div><b>push / pop</b>push = ใส่ pop = เอาออก</div>
 <div><b>LIFO / FIFO</b>เข้าทีหลังออกก่อน (stack) / เข้าก่อนออกก่อน (queue)</div>
-<div><b>root / leaf / child</b>รากของต้นไม้ (บนสุด) / ใบ (ไม่มีลูก) / ลูกของโหนด</div>
-<div><b>height (ความสูง)</b>จำนวนชั้นของต้นไม้ ต้นว่าง = 0, โหนดเดียว = 1</div>
-<div><b>traversal</b>การเดินไปเยี่ยมทุกโหนดตามลำดับที่กำหนด</div>
+<div><b>root / leaf / child</b>รากของต้นไม้ (บนสุด) / ใบ (ไม่มีลูก) / ลูกของ node</div>
+<div><b>height (ความสูง)</b>จำนวนชั้นของต้นไม้ ต้นว่าง = 0, node เดียว = 1</div>
+<div><b>traversal</b>การเดินไปเยี่ยมทุก node ตามลำดับที่กำหนด</div>
 <div><b>stable (เสถียร)</b>ตอนเรียงลำดับ ตัวที่ค่าเท่ากันยังอยู่ลำดับเดิม</div>
-<div><b>recursion</b>ฟังก์ชันเรียกตัวเอง (กับปัญหาที่เล็กลง)</div>
-<div><b>subproblem</b>ปัญหาย่อย: เวอร์ชันเล็กของปัญหาเดิม</div>
-<div><b>vertex / edge</b>ปม และเส้นเชื่อมในกราฟ (weight = น้ำหนักบนเส้น, directed = มีทิศ)</div>
+<div><b>recursion</b>function เรียกตัวเอง (กับปัญหาที่เล็กลง)</div>
+<div><b>subproblem</b>ปัญหาย่อย คือปัญหาเดิมที่ขนาดเล็กลง</div>
+<div><b>vertex / edge</b>ปม และเส้นเชื่อมใน graph (weight = น้ำหนักบนเส้น, directed = มีทิศ)</div>
 <div><b>cycle</b>เดินออกจากปมหนึ่งแล้ววนกลับมาปมเดิมได้</div>
 <div><b>relax</b>ลองปรับระยะทางของปมให้ดีขึ้นผ่านเส้นหนึ่ง (ใช้ใน Dijkstra / Bellman-Ford)</div>
 </div>
@@ -218,47 +218,47 @@ svg text{fill:var(--ink);font-family:var(--font)}
 <section class="ch" id="c1">
 <span class="lv">ด่าน 1</span>
 <h2>นับก้าว: ไม้บรรทัดวัดความช้า</h2>
-<p class="goal">ก่อนเรียนเครื่องมือใด ต้องมีไม้บรรทัดก่อน หลังจบด่านนี้ ตอบ O/Ω/Θ และข้อ Part I ข้อ 1 ได้</p>
+<p class="goal">ด่านนี้สอนวิธีเทียบความเร็วของ code โดยไม่ต้องจับเวลา จบแล้วตอบข้อ O/Ω/Θ และ Part I ข้อ 1 ได้</p>
 <div class="beat"><span class="tag p">ปัญหา</span><div><p>มีสมุดโทรศัพท์ 1,000,000 ชื่อ ต้องหาชื่อหนึ่ง วิธี A เปิดทีละหน้าจากหน้าแรก (แย่สุด 1,000,000 ก้าว) วิธี B เปิดกลางเล่ม ดูว่าชื่ออยู่ก่อนหรือหลัง แล้วทิ้งครึ่งที่ไม่ใช่ ทำซ้ำ (ประมาณ 20 ก้าว) แล้วจะบอกได้ไงว่าวิธีไหนดีกว่า โดยไม่ต้องรอจับเวลา?</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>นับจำนวนก้าว แล้วดูว่ามันโตตาม n ยังไง</b> ไม่สนวินาที (เครื่องแต่ละเครื่องไม่เท่ากัน) ไม่สนตัวคูณ ไม่สนพจน์เล็ก ๆ สนแค่ "ตอน n ใหญ่มาก ตัวไหนโตเร็วสุด"</p></div></div>
-<h3>บันไดความเร็ว (ท่องให้ขึ้นใจ)</h3>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>นับจำนวนก้าว แล้วดูว่ามันโตตาม n ยังไง</b> ไม่นับเป็นวินาที เพราะแต่ละเครื่องเร็วไม่เท่ากัน ตัดตัวคูณคงที่และพจน์ที่โตช้ากว่าทิ้ง เหลือแค่พจน์ที่โตเร็วสุดตอน n ใหญ่มาก</p></div></div>
+<h3>ลำดับความเร็ว (จากเร็วไปช้า)</h3>
 <ul class="ladder">
 <li><b>1</b><span><i style="width:3%"></i>ก้าวเดียว ไม่ขึ้นกับ n</span></li>
 <li><b>log n</b><span><i style="width:8%"></i>ทิ้งครึ่งหนึ่งทุกก้าว (binary search)</span></li>
 <li><b>n</b><span><i style="width:30%"></i>ไล่ดูทีละตัว</span></li>
 <li><b>n log n</b><span><i style="width:40%"></i>เรียงลำดับแบบดี (merge sort)</span></li>
-<li><b>n²</b><span><i style="width:65%"></i>ลูปซ้อนสองชั้น</span></li>
-<li><b>n³</b><span><i style="width:85%"></i>ลูปซ้อนสามชั้น</span></li>
-<li><b>2ⁿ</b><span><i style="width:100%;background:var(--bad)"></i>เรียกตัวเอง 2 ตัวโดย n ลดทีละนิด</span></li>
+<li><b>n²</b><span><i style="width:65%"></i>loop ซ้อนสองชั้น</span></li>
+<li><b>n³</b><span><i style="width:85%"></i>loop ซ้อนสามชั้น</span></li>
+<li><b>2ⁿ</b><span><i style="width:100%;background:var(--bad)"></i>เรียกตัวเอง 2 ครั้ง โดย n ลดลงทีละค่าคงที่</span></li>
 </ul>
 <div class="demo"><h3>เล่น: n ใหญ่ขึ้นแล้วอะไรจะเกิดขึ้น</h3><div id="d-growth"></div></div>
-<h3>วิธีหา Θ ของโค้ด (3 ข้อ)</h3>
+<h3>วิธีหา Θ ของ code (3 ข้อ)</h3>
 <div class="beat"><span class="tag i">ข้อ 1</span><div><p>หาบรรทัดที่ทำงาน "บ่อยที่สุด" (มักเป็นบรรทัดในสุด)</p></div></div>
-<div class="beat"><span class="tag i">ข้อ 2</span><div><p>นับว่ามันทำงานกี่ครั้ง ลูปซ้อนให้คูณกัน ลูปต่อกันให้บวกกัน ถ้ามี <code>if</code> กรอง ให้นับ "กี่ครั้งที่เงื่อนไขเป็นจริง × งานต่อครั้ง"</p></div></div>
-<div class="beat"><span class="tag i">ข้อ 3</span><div><p>ทิ้งตัวคูณคงที่กับพจน์ที่เล็กกว่า เช่น 2n+5 → n · n(n+1)/2 → n²</p></div></div>
+<div class="beat"><span class="tag i">ข้อ 2</span><div><p>นับว่ามันทำงานกี่ครั้ง loop ซ้อนให้คูณกัน loop ต่อกันให้บวกกัน ถ้ามี <code>if</code> กรอง ให้นับ "กี่ครั้งที่เงื่อนไขเป็นจริง × งานต่อครั้ง"</p></div></div>
+<div class="beat"><span class="tag i">ข้อ 3</span><div><p>ทิ้งตัวคูณคงที่กับพจน์ที่เล็กกว่า เช่น 2n+5 เหลือ n และ n(n+1)/2 เหลือ n²</p></div></div>
 <div class="demo"><h3>เล่น: นับก้าวจริงแล้วดูอัตราการโต</h3><div id="d-count"></div></div>
-<div class="exam"><b>กับดักข้อสอบ</b> ใน method4 บรรทัด <code>if(i==j)</code> จริงแค่ n ครั้ง ไม่ใช่ n² ครั้ง แต่ละครั้งทำลูป k n รอบ → n×n = n² ไม่ใช่ n³ · และ method3 ที่เรียกตัวเอง 2 ครั้ง n−3 คือเอ็กซ์โปเนนเชียล ไม่ใช่ n²</div>
-<div class="recap"><b>จำ 4 ข้อ</b><ul><li>ลำดับ: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ</li><li>Ω = พื้น · O = เพดาน · Θ = ตรงเป๊ะ</li><li>ลูปซ้อน = คูณ ลูปต่อกัน = บวก</li><li>ตัวนับที่เพิ่มทีละ ×2 (หรือแบ่งครึ่ง) = log n</li></ul></div>
+<div class="exam"><b>กับดักข้อสอบ</b> ใน method4 เงื่อนไข <code>if(i==j)</code> เป็นจริงแค่ n ครั้ง ไม่ใช่ n² ครั้ง แต่ละครั้งวน loop k อีก n รอบ รวมเป็น n×n = n² ไม่ใช่ n³ ส่วน method3 เรียกตัวเองด้วย n−3 สองครั้ง จึงโตแบบ exponential ไม่ใช่ n²</div>
+<div class="recap"><b>จำ 4 ข้อ</b><ul><li>ลำดับ: 1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ</li><li>Ω = พื้น · O = เพดาน · Θ = ตรงเป๊ะ</li><li>loop ซ้อน = คูณ loop ต่อกัน = บวก</li><li>ตัวนับที่เพิ่มทีละ ×2 (หรือแบ่งครึ่ง) = log n</li></ul></div>
 <div class="quiz" data-ch="c1"></div>
 </section>
 
 <!-- ===== ด่าน 2 ===== -->
 <section class="ch" id="c2">
 <span class="lv">ด่าน 2</span>
-<h2>Array → vector: ตู้ล็อกเกอร์ที่ยืดได้</h2>
-<p class="goal">ตอบข้อ 5.1, 5.4–5.7 และเข้าใจว่า iterator "ตาย" เมื่อไร</p>
-<div class="beat"><span class="tag i">เริ่มต้น</span><div><p><b>Array</b> = ตู้ล็อกเกอร์เรียงเลขที่ 0,1,2,… ติดกันเป็นแถว อยู่ในที่เดียวกันหมด</p><p class="ok">ข้อดี: อยากได้ช่อง 5 ก็เดินไปช่อง 5 ได้เลย คำนวณที่อยู่ได้ทันที → เข้าถึงแบบ <b>O(1)</b></p></div></div>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>ซื้อตู้มา 10 ช่อง ขนาดตายตัว ถ้ามีของ 11 ชิ้นก็ล้น และถ้าอยากแทรกของไว้ตรงกลางแถว ต้องเลื่อนของทุกใบข้างหลัง → <b>O(n)</b></p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>vector</b> = array ที่ยืดได้ มันซ่อนวิธีทำไว้ข้างใน: เมื่อตู้เต็ม จะ "ขอตู้ใหม่ใหญ่ขึ้น (ปกติ ×2)" แล้วย้ายของทั้งหมดไปตู้ใหม่ แล้วทิ้งตู้เก่า</p><p>ดังนั้น vector มีตัวเลขสองตัว: <b>size</b> = มีของกี่ชิ้น · <b>capacity</b> = ตู้จุได้กี่ช่อง</p></div></div>
-<div class="beat"><span class="tag c">ราคา</span><div><p>การย้ายบ้านแพง (O(n)) แต่เกิดนาน ๆ ครั้ง (ที่ 1,2,4,8,…) เฉลี่ยแล้ว push_back เป็น <b>O(1) แบบเฉลี่ย</b></p><p>และผลข้างเคียงที่ข้อสอบชอบถาม: <b>iterator คือ "ที่อยู่ของช่อง" พอย้ายบ้าน ที่อยู่เดิมก็เป็นบ้านร้าง iterator ทุกตัวใช้ไม่ได้ (invalid)</b></p></div></div>
-<h3>สร้าง vector: วงเล็บกับปีกกาต่างกัน</h3>
+<h2>Array → vector: ตู้ locker ที่ยืดได้</h2>
+<p class="goal">ตอบข้อ 5.1, 5.4–5.7 และรู้ว่า iterator ใช้ไม่ได้ (invalid) ตอนไหน</p>
+<div class="beat"><span class="tag i">เริ่มต้น</span><div><p><b>Array</b> คือตู้ locker ที่มีเลขช่อง 0,1,2,… เรียงติดกันในหน่วยความจำ</p><p class="ok">ข้อดีคือหาที่อยู่ของช่องไหนก็ได้ด้วยการคำนวณครั้งเดียว (ที่อยู่ช่องแรก + index × ขนาดช่อง) จึงเข้าถึงได้ใน <b>O(1)</b></p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>ซื้อตู้มา 10 ช่อง ขนาดตายตัว ถ้ามีของ 11 ชิ้นก็ล้น และถ้าอยากแทรกของไว้ตรงกลางแถว ต้องเลื่อนของทุกชิ้นที่อยู่ข้างหลังไปหนึ่งช่อง ใช้เวลา <b>O(n)</b></p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>vector</b> คือ array ที่ยืดได้ เมื่อตู้เต็ม vector จะขอตู้ใหม่ที่ใหญ่ขึ้น (ส่วนใหญ่ใหญ่ขึ้น 2 เท่า) ย้ายของทั้งหมดไปตู้ใหม่ แล้วคืนตู้เก่า</p><p>vector จึงเก็บตัวเลขสองตัว <b>size</b> คือจำนวนของที่มีอยู่ และ <b>capacity</b> คือจำนวนช่องที่ตู้ปัจจุบันจุได้</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>การย้ายตู้ใช้เวลา O(n) แต่เกิดไม่บ่อย (ตอนขนาดถึง 1,2,4,8,…) เฉลี่ยแล้ว push_back ใช้ <b>O(1) ต่อครั้ง (amortized)</b></p><p>ข้อสอบชอบถามผลข้างเคียงของการย้ายตู้ <b>iterator เก็บที่อยู่ของช่อง พอย้ายตู้ ที่อยู่เดิมไม่มีข้อมูลแล้ว iterator ทุกตัวจึงใช้ไม่ได้ (invalid)</b></p></div></div>
+<h3>สร้าง vector ด้วยวงเล็บกับปีกกาได้ผลต่างกัน</h3>
 <pre class="code">vector&lt;int&gt; v(10, 5);   // วงเล็บ = (จำนวน, ค่า) → 10 ตัว ค่า 5 ทุกตัว
 vector&lt;int&gt; w{10, 5};   // ปีกกา = รายการค่า → 2 ตัว คือ 10 กับ 5
 vector&lt;int&gt; x = {10, 5};// เหมือนข้างบน → 2 ตัว
-v.reserve(100);         // ขอความจุ 100 (ย้ายบ้านถ้าจำเป็น) size ยัง 0</pre>
-<div class="demo"><h3>เล่น: ดู iterator ตาย</h3><div id="d-vec"></div></div>
-<div class="exam"><b>กับดักข้อสอบ</b> push_back ตอน "ยังมีที่ว่าง" ไม่ย้ายบ้าน iterator ยังใช้ได้ · reserve เพิ่มความจุ = ย้ายบ้านแน่ ๆ · ถ้าข้อสอบถามค่า v[i] = O(1) เสมอ (ไม่ใช่ log n)</div>
-<div class="recap"><b>จำ</b><ul><li>v[i] = O(1) · แทรกกลาง = O(n)</li><li>ย้ายบ้าน (เต็ม/ reserve) → iterator ทุกตัว invalid</li><li>push_back บ่อย ๆ ทีละนิด → ย้ายบ้านบ่อย ช้า (ถ้ารู้ขนาดล่วงหน้า ใช้ reserve)</li><li>( ) = (จำนวน, ค่า) · { } = รายการค่า</li></ul></div>
+v.reserve(100);         // ขอความจุ 100 (ย้ายตู้ถ้าจำเป็น) size ยัง 0</pre>
+<div class="demo"><h3>เล่น: ดูว่า iterator ใช้ไม่ได้ตอนไหน</h3><div id="d-vec"></div></div>
+<div class="exam"><b>กับดักข้อสอบ</b> push_back ตอนที่ยังมีช่องว่างไม่ย้ายตู้ iterator จึงยังใช้ได้ ส่วน reserve ที่เพิ่มความจุต้องย้ายตู้เสมอ และ v[i] ใช้ O(1) เสมอ ไม่ใช่ O(log n)</div>
+<div class="recap"><b>จำ</b><ul><li>v[i] = O(1) · แทรกกลาง = O(n)</li><li>ย้ายตู้ (ตอนเต็มหรือ reserve) → iterator ทุกตัว invalid</li><li>push_back ทีละตัวจำนวนมากทำให้ย้ายตู้หลายรอบ ถ้ารู้ขนาดล่วงหน้าให้ reserve ก่อน</li><li>( ) = (จำนวน, ค่า) · { } = รายการค่า</li></ul></div>
 <div class="quiz" data-ch="c2"></div>
 </section>
 
@@ -267,12 +267,12 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 3</span>
 <h2>Linked list: ล่าขุมทรัพย์ตามเบาะแส</h2>
 <p class="goal">ตอบข้อ 5.19–5.22 และรู้ว่าเมื่อไรควรใช้แทน vector</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>จาก vector: แทรก/ลบกลางแถวต้องเลื่อนของทั้งแถว (O(n)) เราอยากได้โครงสร้างที่แทรก/ลบได้โดยไม่ต้องเลื่อน</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Linked list</b> ไม่เรียงติดกันแล้ว: ของแต่ละชิ้นอยู่ในกล่อง (node) ที่กระจัดกระจาย แต่ละกล่องมี "เบาะแส" (pointer) บอกว่าชิ้นต่อไปอยู่ที่ไหน เหมือนเกมล่าขุมทรัพย์ แทรกได้โดยแก้เบาะแสแค่ไม่กี่จุด</p><p><b>Doubly</b> linked list = กล่องมีทั้งลูกศรไปข้างหน้า (next) และย้อนหลัง (prev) · <b>Circular</b> = ท้ายต่อกลับหัว (head.prev → tail, tail.next → head)</p></div></div>
-<div class="beat"><span class="tag c">ราคา</span><div><p>อยากได้ตัวที่ 1,000 ต้องเดินตามเบาะแสจากหัว 999 ก้าว ไม่มีทางลัด → เข้าถึงตัวที่ n = <b>O(n)</b></p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>ใน vector การแทรกหรือลบกลางแถวต้องเลื่อนของทั้งแถว (O(n)) เราอยากได้โครงสร้างที่แทรกและลบได้โดยไม่ต้องเลื่อนของ</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Linked list</b> ไม่เก็บของติดกัน ของแต่ละชิ้นอยู่ในกล่อง (node) ที่กระจายอยู่ในหน่วยความจำ แต่ละกล่องมีเบาะแส (pointer) บอกว่าชิ้นต่อไปอยู่ที่ไหน เหมือนเกมล่าขุมทรัพย์ การแทรกจึงแก้แค่ pointer ไม่กี่ตัว</p><p><b>Doubly</b> linked list มีทั้ง pointer ไปข้างหน้า (next) และย้อนหลัง (prev) ส่วน <b>Circular</b> ต่อท้ายกลับไปที่หัว (head.prev ชี้ tail และ tail.next ชี้ head)</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>อยากได้ตัวที่ 1,000 ต้องเดินตามเบาะแสจากหัว 999 ก้าว เพราะไม่มีทางลัด การเข้าถึงตัวที่ n จึงใช้ <b>O(n)</b></p></div></div>
 <div class="demo"><h3>เล่น: ลบกับเข้าถึง</h3><div id="d-list"></div></div>
 <table><tr><th>งาน</th><th>vector</th><th>linked list</th></tr><tr><td>เข้าถึงตัวที่ i</td><td class="ok">O(1)</td><td class="no">O(n)</td></tr><tr><td>ใส่ที่หัว</td><td class="no">O(n)</td><td class="ok">O(1)</td></tr><tr><td>ลบกลาง (มี pointer ชี้อยู่แล้ว)</td><td class="no">O(n)</td><td class="ok">O(1) (doubly: แก้ 2 pointer)</td></tr></table>
-<div class="recap"><b>จำ</b><ul><li>ใส่หัว = O(1) · เข้าถึงตัวที่ n = O(n)</li><li>doubly ลบโหนด: prev.next = next และ next.prev = prev → 2 ที่</li><li>circular doubly: head.prev → tail, tail.next → head</li></ul></div>
+<div class="recap"><b>จำ</b><ul><li>ใส่หัว = O(1) · เข้าถึงตัวที่ n = O(n)</li><li>doubly ลบ node: prev.next = next และ next.prev = prev → 2 ที่</li><li>circular doubly: head.prev → tail, tail.next → head</li></ul></div>
 <div class="quiz" data-ch="c3"></div>
 </section>
 
@@ -281,11 +281,11 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 4</span>
 <h2>Stack: กองจาน</h2>
 <p class="goal">ตอบข้อ 5.8–5.12 รวมข้อวงเล็บที่ต้องไล่เอง</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางงานต้องการแค่ "เอาของล่าสุดมาก่อน" เช่น undo (ย้อนทีละขั้น), ตรวจวงเล็บว่าเปิด-ปิดครบ, ฟังก์ชันเรียกฟังก์ชันซ้อนกัน โครงสร้างเต็มรูปแบบอย่าง vector เปิดให้ทำได้ทุกอย่าง ซึ่งมากเกินจำเป็น และไม่ได้บังคับวินัย</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Stack</b> = กองจาน วางบนสุด หยิบบนสุด เท่านั้น (LIFO เข้าทีหลังออกก่อน) มีแค่ <code>push</code> ใส่, <code>pop</code> เอาออก (ไม่คืนค่า), <code>top</code> ดูตัวบนสุด, <code>size</code>, <code>empty</code></p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางงานต้องการแค่ "เอาของล่าสุดมาก่อน" เช่น undo (ย้อนทีละขั้น), ตรวจวงเล็บว่าเปิด-ปิดครบ, function เรียก function ซ้อนกัน vector ให้แก้ข้อมูลตรงไหนก็ได้ ซึ่งเกินกว่าที่งานพวกนี้ต้องการ และเปิดโอกาสให้แก้ผิดตำแหน่ง</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Stack</b> ทำงานเหมือนกองจาน วางได้แค่บนสุดและหยิบได้แค่บนสุด (LIFO เข้าทีหลังออกก่อน) มีคำสั่งแค่ <code>push</code> ใส่, <code>pop</code> เอาออก (ไม่คืนค่า), <code>top</code> ดูตัวบนสุด, <code>size</code>, <code>empty</code></p></div></div>
 <div class="beat"><span class="tag c">ราคา</span><div><p>เห็นแค่ตัวบนสุด ไม่มี <code>at()</code>, <code>[ ]</code> หรือ <code>length</code></p></div></div>
 <div class="demo"><h3>เล่น: stack และตัวตรวจวงเล็บ (ข้อ 5.12 ใส่ไว้ให้แล้ว กดไล่ดู)</h3><div id="d-stack"></div></div>
-<div class="exam"><b>วิธีทำข้อวงเล็บ</b> เจอตัวเปิด → push · เจอตัวปิด → ต้องตรงกับตัวบนสุด ถ้าตรงก็ pop · ถ้า stack ว่างหรือชนิดไม่ตรง = ผิดทันที · อ่านจนจบแล้ว stack ยังไม่ว่าง = ผิดเหมือนกัน</div>
+<div class="exam"><b>วิธีทำข้อวงเล็บ</b> เจอวงเล็บเปิดให้ push เจอวงเล็บปิดให้เทียบกับตัวบนสุด ถ้าเป็นชนิดเดียวกันก็ pop ถ้า stack ว่างหรือชนิดไม่ตรง สายนั้นผิดทันที ถ้าอ่านจนจบแล้ว stack ยังไม่ว่าง ก็ผิดเหมือนกัน</div>
 <div class="recap"><b>จำ</b><ul><li>stack: push / pop / top / size / empty · ไม่มี at() length</li><li>pop() ไม่คืนค่า</li><li>ใช้กับ: undo, ตรวจวงเล็บ, DFS, recursion</li></ul></div>
 <div class="quiz" data-ch="c4"></div>
 </section>
@@ -294,12 +294,12 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <section class="ch" id="c5">
 <span class="lv">ด่าน 5</span>
 <h2>Queue: แถวซื้อข้าว</h2>
-<p class="goal">ตอบข้อ 5.13–5.15 และเข้าใจคิววงกลม</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางงานต้องการ "ใครมาก่อนได้ก่อน" เช่นคิวพิมพ์เอกสาร, สำรวจกราฟทีละระดับ (BFS)</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Queue</b> = แถวคอย เข้าท้าย (push) ออกหัว (pop) (FIFO) ดูได้แค่ <code>front</code> และ <code>back</code> ไม่มีการเข้าถึงกลางแถว ไม่มีการเรียงลำดับ</p><p>ถ้าสร้างด้วย array แบบตรง ๆ: ทุกครั้งที่ pop ต้องเลื่อนทุกคนมาข้างหน้า (O(n)) จึงใช้ <b>คิววงกลม</b>: ขยับแค่ตัวชี้ "หัว" แล้วให้ท้ายวนกลับไปใช้ช่องว่างตอนต้น array ด้วย (index mod ความจุ)</p></div></div>
-<div class="beat"><span class="tag c">ราคา</span><div><p>พอ array เต็ม ต้อง resize ซึ่งข้อมูลอาจวนข้ามปลาย array อยู่ ต้อง <b>คัดลอกตามลำดับหน้า→หลังไปวางใหม่</b> ห้ามคัดลอกช่องต่อช่องตรง ๆ</p></div></div>
-<div class="demo"><h3>เล่น: คิววงกลม (กด enqueue หลายครั้ง แล้ว dequeue แล้ว enqueue ให้วน แล้วลอง resize)</h3><div id="d-queue"></div></div>
-<div class="recap"><b>จำ</b><ul><li>queue: เข้าท้าย ออกหัว</li><li>pop ตอนว่าง: ขนาดไม่เปลี่ยน (ปกติลด 1)</li><li>resize คิววงกลม = จัดเรียงข้อมูลใหม่ตามลำดับ ไม่ใช่คัดลอกตรง ๆ</li></ul></div>
+<p class="goal">ตอบข้อ 5.13–5.15 และเข้าใจ circular queue</p>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางงานต้องการ "ใครมาก่อนได้ก่อน" เช่น queue พิมพ์เอกสาร, สำรวจ graph ทีละระดับ (BFS)</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Queue</b> คือแถวคอย เข้าทางท้าย (push) ออกทางหัว (pop) (FIFO) ดูได้แค่ <code>front</code> และ <code>back</code> ไม่มีการเข้าถึงกลางแถว ไม่มีการเรียงลำดับ</p><p>ถ้าสร้างด้วย array แบบตรง ๆ ทุกครั้งที่ pop ต้องเลื่อนทุกคนมาข้างหน้า (O(n)) จึงใช้ <b>circular queue</b> แทน circular queue ขยับแค่ตัวชี้หัว และให้ท้ายวนกลับไปใช้ช่องว่างตอนต้น array (index mod ความจุ)</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>พอ array เต็ม ต้อง resize ซึ่งข้อมูลอาจวนข้ามปลาย array อยู่ ต้อง <b>คัดลอกตามลำดับจากหัวไปท้ายไปวางใหม่</b> ห้ามคัดลอกช่องต่อช่องตรง ๆ</p></div></div>
+<div class="demo"><h3>เล่น: circular queue (กด enqueue หลายครั้ง แล้ว dequeue แล้ว enqueue ให้วน แล้วลอง resize)</h3><div id="d-queue"></div></div>
+<div class="recap"><b>จำ</b><ul><li>queue: เข้าท้าย ออกหัว</li><li>pop ตอนว่าง: ขนาดไม่เปลี่ยน (ปกติลด 1)</li><li>resize circular queue = จัดเรียงข้อมูลใหม่ตามลำดับ ไม่ใช่คัดลอกตรง ๆ</li></ul></div>
 <div class="quiz" data-ch="c5"></div>
 </section>
 
@@ -308,11 +308,11 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 6</span>
 <h2>ต้นไม้ และ BST: เกมทายเลขสูง-ต่ำ</h2>
 <p class="goal">ตอบข้อ 5.18, 5.28–5.30 และเดิน pre/in/post-order ได้</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>อยากเก็บข้อมูล "ค้นหาเร็ว + ใส่ได้เรื่อย ๆ" vector เรียงแล้วค้นหาเร็วแต่แทรกช้า (O(n)) linked list แทรกเร็วแต่ค้นหาช้า (O(n)) มีอะไรที่ดีทั้งสองอย่างไหม?</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>ต้นไม้</b> = โหนดที่แตกกิ่ง มี root (ราก) ที่บนสุด แต่ละโหนดมี child (ลูก) <b>binary tree</b> = ลูกได้ไม่เกิน 2 (ซ้าย/ขวา)</p><p><b>BST (Binary Search Tree)</b> = binary tree ที่ตั้งกฎไว้ว่า <b>ของน้อยกว่าไปซ้าย ของมากกว่าไปขวา</b> เหมือนเกมทายเลข "สูงไป/ต่ำไป" ทุกก้าวทิ้งไปครึ่งต้น ค้นหาเร็ว</p></div></div>
-<div class="beat"><span class="tag i">เดินต้นไม้</span><div><p><b>in-order</b> = ซ้าย → ตัวเอง → ขวา (ใน BST ได้ค่า <b>เรียงน้อยไปมาก</b>) · <b>pre-order</b> = ตัวเอง → ซ้าย → ขวา · <b>post-order</b> = ซ้าย → ขวา → ตัวเอง · เดินทุกโหนดใช้ O(n)</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>อยากได้โครงสร้างที่ทั้งค้นหาเร็วและใส่ข้อมูลเพิ่มได้เรื่อย ๆ vector ที่เรียงแล้วค้นหาเร็วแต่แทรกช้า (O(n)) linked list แทรกเร็วแต่ค้นหาช้า (O(n)) มีอะไรที่ดีทั้งสองอย่างไหม?</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>ต้นไม้</b> คือ node ที่แตกกิ่ง มี root (ราก) อยู่บนสุด แต่ละ node มี child (ลูก) ส่วน <b>binary tree</b> มีลูกได้ไม่เกิน 2 (ซ้ายและขวา)</p><p><b>BST (Binary Search Tree)</b> คือ binary tree ที่มีกฎว่า <b>ค่าที่น้อยกว่าไปซ้าย ค่าที่มากกว่าไปขวา</b> เหมือนเกมทายเลข "สูงไป/ต่ำไป" ถ้าต้นไม้สมดุล ทุกก้าวจะตัด node ที่ต้องดูออกไปราวครึ่งหนึ่ง</p></div></div>
+<div class="beat"><span class="tag i">เดินต้นไม้</span><div><p><b>in-order</b> = ซ้าย → ตัวเอง → ขวา (ใน BST ได้ค่า <b>เรียงน้อยไปมาก</b>) · <b>pre-order</b> = ตัวเอง → ซ้าย → ขวา · <b>post-order</b> = ซ้าย → ขวา → ตัวเอง · เดินทุก node ใช้ O(n)</p></div></div>
 <div class="demo"><h3>เล่น: ใส่ข้อมูลแล้วดู in-order และลองใส่ 1,2,3,4,5</h3><div id="d-bst"></div></div>
-<div class="beat"><span class="tag c">ราคา</span><div><p>ถ้าใส่ข้อมูลเรียงมา (1,2,3,4,5) ต้นไม้กลายเป็นโซ่ยาว ค้นหาเลยกลับไปเป็น O(n) ค้นหาแบบ O(log n) ได้เมื่อต้นไม้ "สมดุล" เท่านั้น → ด่านถัดไป</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>ถ้าใส่ข้อมูลเรียงมา (1,2,3,4,5) ต้นไม้กลายเป็นโซ่ยาว ค้นหาเลยกลับไปเป็น O(n) ค้นหาแบบ O(log n) ได้เฉพาะตอนต้นไม้สมดุล ด่านถัดไปแก้ปัญหานี้</p></div></div>
 <div class="recap"><b>จำ</b><ul><li>BST: ซ้ายน้อยกว่า ขวามากกว่า</li><li>in-order ของ BST = เรียงน้อย→มาก (ไม่ใช่ลำดับที่ใส่)</li><li>ค้นหา: สมดุล O(log n) · เลวร้ายสุด O(n)</li></ul></div>
 <div class="quiz" data-ch="c6"></div>
 </section>
@@ -322,17 +322,17 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 7</span>
 <h2>AVL tree: BST ที่คอยทรงตัว (และ map / set)</h2>
 <p class="goal">ตอบข้อ 5.2–5.3, 5.31–5.35 และข้อวาดต้น AVL (Part I ข้อ 2)</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>BST ธรรมดาเอียงได้ ถ้าข้อมูลมาเรียง ๆ</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>AVL</b> = BST ที่มีกฎเพิ่ม: <b>ทุกโหนด</b> ความสูงซ้ายต่างจากขวาไม่เกิน 1 · ตัวเลขใต้โหนดคือ <b>balance value = สูงซ้าย − สูงขวา</b> ต้องเป็น −1, 0 หรือ +1 · เมื่อใส่แล้วเสียสมดุลให้ <b>หมุน (rotation)</b> เพื่อกลับมาสมดุล โดยยังเป็น BST อยู่</p><p>นับความสูง: ต้นว่าง = 0 · โหนดเดียว = 1 (ข้อสอบถามเป็น "ความสูง" ไม่ใช่จำนวนโหนด)</p></div></div>
-<div class="beat"><span class="tag i">หมุน 4 แบบ</span><div><p>เสียสมดุลที่โหนด X แล้วดูว่าล้นไปทางไหน: <b>ซ้าย-ซ้าย</b> → หมุนขวาที่ X · <b>ขวา-ขวา</b> → หมุนซ้ายที่ X · <b>ซ้าย-ขวา</b> → หมุนซ้ายที่ลูกซ้ายก่อน แล้วหมุนขวาที่ X · <b>ขวา-ซ้าย</b> → หมุนขวาที่ลูกขวาก่อน แล้วหมุนซ้ายที่ X</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>ถ้าข้อมูลเข้ามาแบบเรียงแล้ว BST ธรรมดาจะเอียงไปข้างเดียว และค้นหาช้าเป็น O(n)</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>AVL</b> คือ BST ที่เพิ่มกฎว่า ที่<b>ทุก node</b> ความสูงของต้นซ้ายกับต้นขวาต่างกันไม่เกิน 1 ตัวเลขใต้ node คือ <b>balance value = สูงซ้าย − สูงขวา</b> ซึ่งต้องเป็น −1, 0 หรือ +1 ถ้าใส่ข้อมูลแล้วผิดกฎ ให้ <b>หมุน (rotation)</b> จนกลับมาสมดุล ต้นไม้หลังหมุนยังเป็น BST</p><p>นับความสูงแบบนี้ ต้นว่างสูง 0 node เดียวสูง 1 (ข้อสอบถามความสูง ไม่ใช่จำนวน node)</p></div></div>
+<div class="beat"><span class="tag i">หมุน 4 แบบ</span><div><p>เสียสมดุลที่ node X แล้วดูว่าล้นไปทางไหน: <b>ซ้าย-ซ้าย</b> → หมุนขวาที่ X · <b>ขวา-ขวา</b> → หมุนซ้ายที่ X · <b>ซ้าย-ขวา</b> → หมุนซ้ายที่ลูกซ้ายก่อน แล้วหมุนขวาที่ X · <b>ขวา-ซ้าย</b> → หมุนขวาที่ลูกขวาก่อน แล้วหมุนซ้ายที่ X</p></div></div>
 <div class="demo"><h3>เล่น: ใส่ 1,2,3,4,5 เทียบ BST ธรรมดากับ AVL (ตัวเลขแดง = เสียสมดุล)</h3><div id="d-avl"></div></div>
-<div class="beat"><span class="tag c">ราคา</span><div><p>เก็บข้อมูลเพิ่ม (ความสูง) และมีงานหมุน แต่ใส่/ค้นหา/ลบ ได้ O(log n) <b>รับประกัน</b> ไม่ว่าข้อมูลมาแบบไหน</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p>ต้องเก็บความสูงเพิ่มในทุก node และเสียเวลาหมุน แลกกับการใส่ ค้นหา และลบใน O(log n) <b>ทุกกรณี</b> ไม่ว่าข้อมูลจะเข้ามาลำดับไหน</p></div></div>
 <h3>map และ set (ข้อ 5.2, 5.3)</h3>
-<p><code>std::map</code> และ <code>std::set</code> เก็บเป็นต้นไม้ค้นหาที่สมดุลอยู่ข้างใน จึง <code>m[k]</code> = <b>O(log n)</b> · และเพราะแต่ละข้อมูลอยู่ในโหนดของตัวเอง การ <code>insert</code> ตัวอื่นไม่ย้ายโหนดเดิม <b>iterator เดิมจึงไม่ตาย</b> (ต่างจาก vector)</p>
-<h3>ข้อ Part I: AVL ที่เก็บ 1,2,3,4 มีกี่ต้น (โปรแกรมไล่ให้ดู)</h3>
-<div class="demo"><div id="d-avlenum"></div><p class="note">ราก 1 หรือ 4 ไม่ได้ เพราะอีกฝั่งมี 3 โหนด (สูง ≥ 2) ต่างกับฝั่งว่าง (0) เกิน 1 เหลือรากเป็น 2 หรือ 3 ฝั่งละ 2 แบบ</p></div>
-<div class="exam"><b>กับดักข้อสอบ</b> ข้อ 5.34: "ต้นไม้ของ AVL สูงน้อยกว่า BST เสมอ" ผิด เพราะบางชุดข้อมูล BST ก็สมดุลอยู่แล้ว สูงเท่ากัน · ราก AVL เปลี่ยนได้หลังหมุน</div>
-<div class="recap"><b>จำ</b><ul><li>AVL: |สูงซ้าย − สูงขวา| ≤ 1 ทุกโหนด · balance = ต่างความสูง</li><li>หมุนเพื่อกลับสมดุล · ยังเป็น BST</li><li>ใส่ = O(log n) · map[k] = O(log n)</li><li>set insert ไม่ทำให้ iterator ตาย</li></ul></div>
+<p><code>std::map</code> และ <code>std::set</code> ข้างในเป็นต้นไม้ค้นหาที่สมดุล (red-black tree) <code>m[k]</code> จึงใช้ <b>O(log n)</b> และเพราะข้อมูลแต่ละตัวอยู่ใน node ของตัวเอง การ <code>insert</code> ตัวอื่นไม่ย้าย node เดิม <b>iterator เดิมจึงยังใช้ได้</b> ต่างจาก vector</p>
+<h3>ข้อ Part I: AVL ที่เก็บ 1,2,3,4 มีกี่ต้น (program ไล่ให้ดู)</h3>
+<div class="demo"><div id="d-avlenum"></div><p class="note">ราก 1 หรือ 4 ไม่ได้ เพราะอีกฝั่งมี 3 node (สูง ≥ 2) ต่างกับฝั่งว่าง (0) เกิน 1 เหลือรากเป็น 2 หรือ 3 ฝั่งละ 2 แบบ</p></div>
+<div class="exam"><b>กับดักข้อสอบ</b> ข้อ 5.34 ที่ว่า "ต้นไม้ของ AVL สูงน้อยกว่า BST เสมอ" ผิด เพราะข้อมูลบางชุดทำให้ BST สมดุลอยู่แล้ว ความสูงจึงเท่ากัน และรากของ AVL เปลี่ยนได้หลังหมุน</div>
+<div class="recap"><b>จำ</b><ul><li>AVL: |สูงซ้าย − สูงขวา| ≤ 1 ทุก node · balance = ต่างความสูง</li><li>หมุนเพื่อกลับสมดุล · ยังเป็น BST</li><li>ใส่ = O(log n) · map[k] = O(log n)</li><li>set insert ไม่ทำให้ iterator เดิมใช้ไม่ได้</li></ul></div>
 <div class="quiz" data-ch="c7"></div>
 </section>
 
@@ -341,26 +341,26 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 8</span>
 <h2>Heap: ลำดับขั้นหัวหน้ากับลูกน้อง</h2>
 <p class="goal">ตอบข้อ 5.23–5.27</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางครั้งไม่ต้องการเรียงทุกตัว ขอแค่ถามว่า "ตัวสำคัญสุดตอนนี้คือใคร" บ่อย ๆ เช่นคิวงานที่งานด่วนต้องมาก่อน (priority queue) AVL ทำได้แต่หนักไป</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Binary heap</b> = ต้นไม้ที่แน่นเต็มทีละชั้นจากซ้ายไปขวา (เก็บใน array ได้ ลูกของ index i อยู่ที่ <code>2i+1</code> และ <code>2i+2</code>) กฎมีข้อเดียว: <b>max-heap</b> พ่อ ≥ ลูก (ใหญ่สุดที่ราก) · <b>min-heap</b> พ่อ ≤ ลูก (เล็กสุดที่ราก) ไม่ได้บังคับว่าซ้าย/ขวาใครใหญ่กว่า และมีค่าซ้ำได้</p><p><b>ใส่ (insert)</b>: วางท้าย array แล้วดันขึ้นถ้าใหญ่กว่าพ่อ (≤ ความสูง = O(log n)) · <b>เอาตัวใหญ่สุดออก</b>: เอาตัวท้ายมาวางที่ราก แล้วกดลงโดยสลับกับ "ลูกที่ใหญ่กว่า" (fixdown ที่โหนดสูง h ใช้ O(h))</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>บางครั้งไม่ต้องการเรียงทุกตัว ขอแค่ถามว่า "ตัวสำคัญสุดตอนนี้คือใคร" บ่อย ๆ เช่น queue งานที่งานด่วนต้องมาก่อน (priority queue) AVL ทำได้ แต่ต้องเก็บความสูงและหมุนต้นไม้ ซึ่งเกินความจำเป็น</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Binary heap</b> คือต้นไม้ที่เติมเต็มทีละชั้นจากซ้ายไปขวา (เก็บใน array ได้ ลูกของ index i อยู่ที่ <code>2i+1</code> และ <code>2i+2</code>) มีกฎข้อเดียว ใน <b>max-heap</b> พ่อ ≥ ลูก (ใหญ่สุดอยู่ที่ราก) ใน <b>min-heap</b> พ่อ ≤ ลูก (เล็กสุดอยู่ที่ราก) heap ไม่ได้กำหนดว่าลูกซ้ายหรือขวาต้องใหญ่กว่า และมีค่าซ้ำได้</p><p><b>ใส่ (insert)</b> วางค่าใหม่ท้าย array แล้วสลับขึ้นไปเรื่อย ๆ ตราบที่ใหญ่กว่าพ่อ สลับไม่เกินความสูงของต้นไม้ จึงใช้ O(log n) <b>เอาตัวใหญ่สุดออก</b> ย้ายตัวท้ายมาวางที่ราก แล้วสลับลงกับลูกที่ใหญ่กว่าจนลงตัว (fixdown ที่ node สูง h ใช้ O(h))</p></div></div>
 <div class="demo"><h3>เล่น: insert / extract-max</h3><div id="d-heap"></div></div>
 <div class="recap"><b>จำ</b><ul><li>max-heap: พ่อ ≥ ลูก ราก = ใหญ่สุด · min-heap: ราก = เล็กสุด</li><li>insert = O(log n) · fixdown ที่ความสูง h = O(h)</li><li>ใช้ทำ priority queue (ไม่ได้เรียงทุกตัวในตัวมันเอง)</li></ul></div>
 <div class="quiz" data-ch="c8"></div>
 </section>
 
-<div class="part">ภาค 2 · Algorithm (อัลกอริทึม)</div>
+<div class="part">ภาค 2 · Algorithm (algorithm)</div>
 
 <!-- ===== ด่าน 9 ===== -->
 <section class="ch" id="c9">
 <span class="lv">ด่าน 9</span>
 <h2>Sorting: จัดไพ่ให้เรียง</h2>
 <p class="goal">ตอบข้อ 5.36–5.39 และรู้ "เสถียร" คืออะไร</p>
-<div class="beat"><span class="tag i">เริ่มต้น</span><div><p>จัดไพ่ในมือ: <b>Insertion</b> หยิบไพ่ใบใหม่แทรกในกองที่เรียงแล้ว · <b>Bubble</b> สลับคู่ติดกันที่ผิดลำดับ ไล่ซ้ำ ๆ ทั้งคู่ช้า O(n²) แต่ถ้าข้อมูลเรียงอยู่แล้ว ทั้งสอง (ที่หยุดเมื่อไม่มีการสลับ) เร็ว O(n)</p></div></div>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>n² ช้าเกินเมื่อ n เป็นล้าน</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Merge sort</b>: ผ่าครึ่ง เรียงสองครึ่ง แล้วรวมสองกองที่เรียงแล้วเข้าด้วยกัน O(n log n) ทุกกรณี ใช้ได้ดีกับ linked list (ไม่ต้องเข้าถึงสุ่ม) แต่ใช้ array ช่วยเพิ่ม O(n)</p><p><b>Quick sort</b>: เลือก pivot แล้วจัดให้ "ซ้ายน้อยกว่า ขวามากกว่า" แล้วทำซ้ำทั้งสองฝั่ง เฉลี่ย O(n log n) เร็วในทางปฏิบัติ แต่ถ้าเลือก pivot แย่ (ตัวเล็ก/ใหญ่สุดทุกที) เป็น <b>O(n²)</b> จึง "การเลือก pivot สำคัญที่สุด"</p><p><b>Heap sort</b>: ใส่ทุกตัวใน heap แล้วเอาตัวใหญ่สุดออกทีละตัว O(n log n) ทุกกรณี ทำใน array เดิมได้</p></div></div>
+<div class="beat"><span class="tag i">เริ่มต้น</span><div><p>นึกถึงการจัดไพ่ในมือ <b>Insertion</b> หยิบไพ่ใบใหม่แทรกในกองที่เรียงแล้ว <b>Bubble</b> สลับคู่ติดกันที่ผิดลำดับไล่ไปเรื่อย ๆ ทั้งสองวิธีใช้ O(n²) แต่ถ้าข้อมูลเรียงอยู่แล้ว ทั้งสองแบบ (เวอร์ชันที่หยุดเมื่อรอบนั้นไม่มีการสลับ) ใช้แค่ O(n)</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>ถ้า n เป็นล้าน n² คือหนึ่งล้านล้านก้าว ช้าเกินไป</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Merge sort</b> ผ่าครึ่ง เรียงแต่ละครึ่ง แล้วรวมสองกองที่เรียงแล้วเข้าด้วยกัน ใช้ O(n log n) ทุกกรณี เหมาะกับ linked list เพราะไม่ต้องกระโดดไปช่องไหนตรง ๆ แต่ถ้าใช้กับ array ต้องมี array ช่วยขนาด O(n)</p><p><b>Quick sort</b> เลือก pivot แล้วจัดให้ตัวที่น้อยกว่าอยู่ซ้าย ตัวที่มากกว่าอยู่ขวา แล้วทำซ้ำทั้งสองฝั่ง เฉลี่ยใช้ O(n log n) และเร็วในทางปฏิบัติ แต่ถ้า pivot เป็นตัวเล็กสุดหรือใหญ่สุดทุกรอบ จะกลายเป็น <b>O(n²)</b> การเลือก pivot จึงสำคัญที่สุด</p><p><b>Heap sort</b> ใส่ทุกตัวลง heap แล้วดึงตัวใหญ่สุดออกทีละตัว ใช้ O(n log n) ทุกกรณี และทำใน array เดิมได้</p></div></div>
 <div class="demo"><h3>เล่น: ดูแต่ละวิธีทำงานทีละก้าว</h3><div id="d-sort"></div></div>
 <h3>เสถียร (stable) คืออะไร</h3>
-<p>ถ้ามีสองตัวที่ค่าเท่ากัน (เช่น คะแนน 80 ของสมชายกับสมหญิง) เรียงแล้ว <b>ใครอยู่ก่อนยังอยู่ก่อน</b> = เสถียร ตัวอย่างไม่เสถียร: selection/quick/heap sort ที่สลับข้ามระยะไกล อาจทำให้ตัวเท่ากันสลับที่ ส่วน <b>merge, insertion, bubble เสถียร</b></p>
+<p>ถ้ามีสองตัวที่ค่าเท่ากัน (เช่น สมชายกับสมหญิงได้ 80 เท่ากัน) แล้วหลังเรียง <b>ตัวที่อยู่ก่อนยังอยู่ก่อน</b> วิธีนั้นเสถียร selection, quick และ heap sort สลับของข้ามระยะไกล ตัวที่เท่ากันจึงอาจสลับที่กัน ส่วน <b>merge, insertion และ bubble เสถียร</b></p>
 <table><tr><th>วิธี</th><th>ดีสุด</th><th>แย่สุด</th><th>เสถียร</th><th>หมายเหตุ</th></tr>
 <tr><td>Bubble</td><td>O(n)</td><td>O(n²)</td><td class="ok">ใช่</td><td></td></tr>
 <tr><td>Insertion</td><td>O(n)</td><td>O(n²)</td><td class="ok">ใช่</td><td>เลื่อน = จำนวนคู่ที่เรียงสลับ</td></tr>
@@ -376,12 +376,12 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 10</span>
 <h2>ลองหมด → แบ่งแล้วชนะ → Master Theorem</h2>
 <p class="goal">ตอบข้อ 5.40–5.44 และวาด recursion tree (Part I ข้อ 3)</p>
-<div class="beat"><span class="tag i">เริ่มต้น</span><div><p><b>Brute force</b> = ลองทุกคำตอบที่เป็นไปได้ แน่นอนว่าถูก (ถ้าลองครบ) แต่ปัญหาใหญ่ขึ้นนิดเดียวจำนวนที่ต้องลองอาจระเบิด จึงช้าสำหรับปัญหาขนาดใหญ่</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Divide and Conquer</b>: (1) แบ่งปัญหาเป็นก้อนเล็ก (2) แก้แต่ละก้อนแยกกัน ไม่ซ้อนทับกัน (3) รวมคำตอบ เช่น merge sort · closest pair: แบ่งจุดซ้าย/ขวา หาคู่ใกล้สุดในแต่ละข้าง <b>แล้วต้องตรวจคู่ที่ข้ามเส้นแบ่ง</b> เพราะคู่ที่ดีที่สุดอาจคร่อมเส้น</p></div></div>
-<div class="beat"><span class="tag i">สูตร</span><div><p>งานของ D&amp;C เขียนเป็น <code>T(n) = a·T(n/b) + f(n)</code> = แบ่งเป็น a ก้อน ก้อนละ n/b และใช้ f(n) ในการรวม · <b>Master Theorem</b> ใช้เทียบ <code>n^(log<sub>b</sub> a)</code> (แทนงานของใบล่างสุด) กับ <code>f(n)</code> (งานรวมของชั้นบนสุด) <b>ตัวไหนโตกว่าชนะ</b> · ถ้าเท่ากัน ตอบเท่านั้น × log n</p></div></div>
+<div class="beat"><span class="tag i">เริ่มต้น</span><div><p><b>Brute force</b> คือลองทุกคำตอบที่เป็นไปได้ ถ้าลองครบก็ได้คำตอบถูกแน่นอน แต่จำนวนคำตอบที่ต้องลองมักโตเร็วมาก เช่น เลือก subset จากของ n ชิ้นได้ 2ⁿ แบบ แค่ n = 40 ก็เกินล้านล้านแบบแล้ว</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Divide and Conquer</b> มี 3 ขั้น (1) แบ่งปัญหาเป็นก้อนเล็ก (2) แก้แต่ละก้อนแยกกัน โดยก้อนไม่ซ้อนทับกัน (3) รวมคำตอบ merge sort เป็นตัวอย่างหนึ่ง อีกตัวอย่างคือ closest pair ที่แบ่งจุดเป็นซ้ายกับขวา หาคู่ใกล้สุดในแต่ละข้าง <b>แล้วต้องตรวจคู่ที่ข้ามเส้นแบ่งด้วย</b> เพราะคู่ที่ใกล้สุดอาจคร่อมเส้น</p></div></div>
+<div class="beat"><span class="tag i">สูตร</span><div><p>เวลาของ D&amp;C เขียนได้เป็น <code>T(n) = a·T(n/b) + f(n)</code> หมายถึงแบ่งเป็น a ก้อน ก้อนละ n/b แล้วใช้เวลา f(n) ในการรวม <b>Master Theorem</b> เทียบ <code>n^(log<sub>b</sub> a)</code> (งานรวมของใบชั้นล่างสุด) กับ <code>f(n)</code> (งานของชั้นบนสุด) คำตอบคือ<b>ตัวที่โตเร็วกว่า</b> ถ้าโตเท่ากัน คำตอบคือตัวนั้นคูณ log n</p></div></div>
 <div class="demo"><h3>เล่น: ตัวคำนวณ Master Theorem (f(n) = n^k)</h3><div id="d-master"></div></div>
-<h3>Recursion tree: วาดต้นไม้ของการเรียกฟังก์ชัน</h3>
-<p>แต่ละการเรียก = หนึ่งโหนด ลูกของมัน = การเรียกที่มันทำภายใน ฟังก์ชันนี้: ถ้า n เป็นเลขคู่ เรียกตัวเอง 2 ครั้งด้วย n/2 · ถ้าเป็นเลขคี่ เรียก 1 ครั้งด้วย n−1 · n = 0 หยุด (ไม่มีลูก) · <b>ข้อสอบ Part I ข้อ 3 ให้ test(10) และให้วางหลาย ๆ โหนดตามรูปนี้</b></p>
+<h3>Recursion tree: วาดต้นไม้ของการเรียก function</h3>
+<p>การเรียก function หนึ่งครั้งคือหนึ่ง node ลูกของ node คือการเรียกที่ function นั้นทำต่อ function ข้างล่างเรียกตัวเอง 2 ครั้งด้วย n/2 ถ้า n เป็นเลขคู่ เรียก 1 ครั้งด้วย n−1 ถ้าเป็นเลขคี่ และหยุดเมื่อ n = 0 (ไม่มีลูก) <b>ข้อสอบ Part I ข้อ 3 ให้ test(10) แล้วให้วาดต้นไม้แบบนี้</b></p>
 <pre class="code">void test(int n){
   if (n &gt; 0){
     if (n % 2 == 0){ test(n/2); test(n/2); }  // คู่ → 2 ลูก
@@ -398,20 +398,20 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 11</span>
 <h2>Dynamic Programming: จดโน้ตไม่ให้คิดซ้ำ</h2>
 <p class="goal">ตอบข้อ 5.45–5.49, 5.53–5.54</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>คำนวณ F(n)=F(n−1)+F(n−2) แบบเรียกซ้ำตรง ๆ: F(5) ต้องคำนวณ F(3) หลายรอบ F(3) ก็ต้องคำนวณ F(1),F(2) ซ้ำอีก เสียเวลาแบบเอ็กซ์โปเนนเชียล เพราะ "ปัญหาย่อยซ้อนทับกัน" ต่างจาก merge sort ที่แต่ละก้อนไม่ซ้ำกัน</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>ถ้าคำนวณ F(n)=F(n−1)+F(n−2) ด้วยการเรียกซ้ำตรง ๆ F(5) ต้องคำนวณ F(3) สองรอบ และแต่ละรอบก็คำนวณ F(2), F(1) ซ้ำอีก เวลาจึงโตแบบ exponential สาเหตุคือปัญหาย่อยซ้อนทับกัน ต่างจาก merge sort ที่แต่ละก้อนไม่ซ้ำกัน</p></div></div>
 <div class="demo"><h3>เล่น: เรียกซ้ำตรง ๆ vs จดโน้ต</h3><div id="d-fib"></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>DP</b> = คำนวณปัญหาย่อยแต่ละอันครั้งเดียว จดคำตอบไว้ในตาราง แล้วหยิบมาใช้ซ้ำ ใช้ได้เมื่อ: (1) ปัญหาย่อย <b>ซ้อนทับกัน</b> (2) มี <b>Optimal Substructure</b> = คำตอบที่ดีสุดของปัญหาใหญ่ ประกอบจากคำตอบที่ดีสุดของปัญหาย่อย · เทคนิคแรกคือ memoization (จดตอนเรียกซ้ำ) หรือกรอกตารางจากเล็กไปใหญ่</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>DP</b> คำนวณปัญหาย่อยแต่ละอันครั้งเดียว จดคำตอบลงตาราง แล้วหยิบมาใช้ซ้ำ ใช้ได้เมื่อ (1) ปัญหาย่อย <b>ซ้อนทับกัน</b> และ (2) มี <b>Optimal Substructure</b> คือคำตอบที่ดีสุดของปัญหาใหญ่ประกอบจากคำตอบที่ดีสุดของปัญหาย่อย ทำได้สองแบบ คือ memoization (จดคำตอบระหว่างเรียกซ้ำ) หรือกรอกตารางจากปัญหาเล็กไปใหญ่</p></div></div>
 <h3>ตัวอย่างที่ข้อสอบชอบ</h3>
 <h3 style="font-size:15px;color:var(--accent)">1) นับเส้นทางในตารางที่มีสิ่งกีดขวาง (ข้อ 5.53)</h3>
 <div class="demo"><div id="d-grid"></div></div>
 <h3 style="font-size:15px;color:var(--accent)">2) 0/1 Knapsack: ใช้ array เดียว (ข้อ 5.47)</h3>
 <div class="demo"><div id="d-knap"></div></div>
-<h3 style="font-size:15px;color:var(--accent)">3) Partition: แบ่งเซตให้ผลรวมสองฝั่งเท่ากัน (ข้อ 5.54)</h3>
+<h3 style="font-size:15px;color:var(--accent)">3) Partition: แบ่ง set ให้ผลรวมสองฝั่งเท่ากัน (ข้อ 5.54)</h3>
 <div class="demo"><div id="d-part"></div></div>
 <h3 style="font-size:15px;color:var(--accent)">4) Matrix Chain และเกมหยิบเลขจากปลาย</h3>
-<p><b>Matrix chain</b>: ผลคูณ ABC เท่ากันไม่ว่าจะคูณ (AB)C หรือ A(BC) แต่จำนวน "การคูณสเกลาร์" ต่างกันมาก ตัวอย่าง A 10×30, B 30×5, C 5×60: (AB)C = 10·30·5 + 10·5·60 = <b>4,500</b> · A(BC) = 30·5·60 + 10·30·60 = <b>27,000</b> DP หาลำดับที่ถูกสุด</p>
-<p><b>เกมหยิบเลขจากปลาย array</b>: สถานะ = ช่วง [i..j] ที่ยังเหลือ มี ~n²/2 ช่วง คิดแต่ละช่วงแบบ O(1) → <b>O(n²)</b></p>
-<div class="recap"><b>จำ</b><ul><li>DP ต่างจาก D&amp;C: ปัญหาย่อย "ซ้อนทับ" (D&amp;C ไม่ซ้อน)</li><li>ต้องมี Optimal Substructure</li><li>0/1 knapsack ใช้ array เดียว วนน้ำหนักจากมากไปน้อย</li><li>กริดมีสิ่งกีดขวาง: dp = บน + ซ้าย (ช่องกีดขวาง = 0)</li><li>Matrix chain: หาลำดับคูณที่คูณสเกลาร์น้อยสุด</li></ul></div>
+<p><b>Matrix chain</b>: ผลคูณ ABC เท่ากันไม่ว่าจะคูณ (AB)C หรือ A(BC) แต่จำนวนการคูณ scalar ต่างกันได้มาก เช่น A 10×30, B 30×5, C 5×60: (AB)C = 10·30·5 + 10·5·60 = <b>4,500</b> · A(BC) = 30·5·60 + 10·30·60 = <b>27,000</b> DP ใช้หาลำดับที่คูณน้อยที่สุด</p>
+<p><b>เกมหยิบเลขจากปลาย array</b>: สถานะคือช่วง [i..j] ที่ยังเหลือ มีประมาณ n²/2 ช่วง แต่ละช่วงคำนวณใน O(1) รวมเป็น <b>O(n²)</b></p>
+<div class="recap"><b>จำ</b><ul><li>DP ต่างจาก D&amp;C: ปัญหาย่อย "ซ้อนทับ" (D&amp;C ไม่ซ้อน)</li><li>ต้องมี Optimal Substructure</li><li>0/1 knapsack ใช้ array เดียว วนน้ำหนักจากมากไปน้อย</li><li>กริดมีสิ่งกีดขวาง: dp = บน + ซ้าย (ช่องกีดขวาง = 0)</li><li>Matrix chain: หาลำดับคูณที่คูณ scalar น้อยสุด</li></ul></div>
 <div class="quiz" data-ch="c11"></div>
 </section>
 
@@ -420,12 +420,12 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 12</span>
 <h2>Greedy: เลือกที่ดีที่สุดตรงหน้า</h2>
 <p class="goal">ตอบข้อ 5.50–5.52 และรู้ว่า greedy พลาดเมื่อไร</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>DP คิดตารางละเอียดแต่บางปัญหาไม่ต้องก็ได้ ถ้า "เลือกตัวที่ดีที่สุดตอนนี้" แล้วไม่เสียใจทีหลัง</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Greedy</b> = ทุกก้าวเลือกตัวที่ดูดีที่สุดตรงหน้า ไม่ย้อนกลับ เร็วและเขียนง่าย แต่ <b>ใช้ได้เฉพาะปัญหาที่พิสูจน์แล้วว่าได้คำตอบดีสุด</b></p><p>ใช้ได้: <b>Activity selection</b> (เลือกกิจกรรมที่ "จบเร็วสุด" ก่อน เพราะเหลือเวลาให้คนอื่นมากสุด ไม่ใช่เลือก "สั้นสุด") · <b>Fractional knapsack</b> (แบ่งของได้ → หยิบที่ "คุ้มต่อกิโล" สูงสุดก่อน) · MST (Kruskal/Prim) · Dijkstra</p></div></div>
-<div class="beat"><span class="tag c">ราคา</span><div><p><b>พลาด</b>: 0/1 knapsack (แบ่งของไม่ได้) และ coin change ชุดเหรียญทั่วไป เช่น {1,3,4} ทอน 6: greedy 4+1+1 = 3 เหรียญ แต่ 3+3 = 2 เหรียญ</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>DP ต้องกรอกตารางทุกช่อง แต่บางปัญหาไม่ต้องทำขนาดนั้น ถ้าพิสูจน์ได้ว่าการเลือกตัวที่ดีที่สุดตอนนี้ไม่ทำให้คำตอบสุดท้ายแย่ลง</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>Greedy</b> เลือกตัวที่ดูดีที่สุดตรงหน้าในทุกก้าว และไม่ย้อนกลับ เขียนง่ายและเร็ว แต่ <b>ใช้ได้เฉพาะปัญหาที่พิสูจน์แล้วว่าได้คำตอบดีสุด</b></p><p>ใช้ได้: <b>Activity selection</b> (เลือกกิจกรรมที่ "จบเร็วสุด" ก่อน เพราะเหลือเวลาให้คนอื่นมากสุด ไม่ใช่เลือก "สั้นสุด") · <b>Fractional knapsack</b> (แบ่งของได้ → หยิบที่ "คุ้มต่อกิโล" สูงสุดก่อน) · MST (Kruskal/Prim) · Dijkstra</p></div></div>
+<div class="beat"><span class="tag c">ราคา</span><div><p><b>Greedy พลาด</b>กับ 0/1 knapsack (แบ่งของไม่ได้) และ coin change ที่ใช้ชุดเหรียญทั่วไป เช่น เหรียญ {1,3,4} ทอน 6 greedy ได้ 4+1+1 = 3 เหรียญ แต่ 3+3 ใช้แค่ 2 เหรียญ</p></div></div>
 <div class="demo"><h3>เล่น: ลองชุดเหรียญเอง</h3><div id="d-coin"></div></div>
 <div class="demo"><h3>Activity selection: เรียงตามเวลาจบ</h3><div id="d-act"></div></div>
-<p><b>Fractional vs 0/1</b> ตัวอย่าง ถุงจุ 50: ของ (น้ำหนัก 10, มูลค่า 60), (20,100), (30,120) · fractional: หยิบ 10 และ 20 เต็ม แล้วหยิบ 20/30 ของชิ้นที่สาม = 60+100+80 = <b>240</b> · 0/1: greedy หยิบ 10 กับ 20 ได้ 160 แต่ดีสุดคือ 20+30 = <b>220</b></p>
+<p><b>Fractional กับ 0/1</b> ถุงจุ 50 มีของ (น้ำหนัก 10, มูลค่า 60), (20,100), (30,120) แบบ fractional หยิบชิ้น 10 กับ 20 เต็ม แล้วหยิบ 20/30 ของชิ้นที่สาม ได้ 60+100+80 = <b>240</b> แบบ 0/1 ถ้า greedy หยิบ 10 กับ 20 จะได้ 160 แต่คำตอบดีสุดคือ 20+30 ได้ <b>220</b></p>
 <div class="recap"><b>จำ</b><ul><li>Activity selection: จบเร็วสุดก่อน</li><li>Fractional knapsack greedy ได้เพราะแบ่งของได้</li><li>Coin change ทั่วไป และ 0/1 knapsack → greedy ไม่การันตี ต้อง DP</li></ul></div>
 <div class="quiz" data-ch="c12"></div>
 </section>
@@ -433,16 +433,16 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <!-- ===== ด่าน 13 ===== -->
 <section class="ch" id="c13">
 <span class="lv">ด่าน 13</span>
-<h2>กราฟ: แผนที่ ปม และเส้น</h2>
+<h2>graph: แผนที่ ปม และเส้น</h2>
 <p class="goal">ตอบข้อ 5.55–5.61: matrix, BFS, DFS, cycle, topological sort</p>
 <div class="beat"><span class="tag p">ปัญหา</span><div><p>ความสัมพันธ์บางอย่างไม่เป็นเส้นตรงหรือต้นไม้ เช่น แผนที่เมือง เพื่อนในโซเชียล วิชาที่ต้องเรียนก่อนหลัง</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>กราฟ</b> = ปม (vertex) + เส้น (edge) · เส้นอาจ <b>มีทิศ</b> (ทางเดียว) หรือไม่มี (สองทาง) · อาจมี <b>น้ำหนัก</b> (ระยะทาง/ค่าใช้จ่าย) · เก็บเป็น <b>adjacency matrix</b> = ตาราง n×n ช่อง (i,j) = 1 ถ้ามีเส้นจาก i ไป j ใช้พื้นที่ <b>O(n²)</b></p></div></div>
-<div class="demo"><h3>เล่น: ดู matrix ของกราฟมีทิศ / ไม่มีทิศ</h3><div id="d-adj"></div></div>
-<h3>เดินสำรวจกราฟ: BFS กับ DFS</h3>
-<p><b>BFS</b> = วงน้ำกระเพื่อม สำรวจทีละระดับ ใช้ <b>queue</b> → ในกราฟไม่มีน้ำหนักได้ <b>ทางสั้นสุด</b> (นับจำนวนเส้น) และหา connected component ในกราฟไม่มีทิศ · <b>DFS</b> = เดินเขาวงกตดำดิ่งจนตัน แล้วถอยกลับ ใช้ <b>stack</b> หรือ recursion</p>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>graph</b> ประกอบด้วยปม (vertex) และเส้น (edge) เส้นอาจ <b>มีทิศ</b> (ทางเดียว) หรือไม่มีทิศ (สองทาง) และอาจมี <b>น้ำหนัก</b> (ระยะทางหรือค่าใช้จ่าย) วิธีเก็บแบบหนึ่งคือ <b>adjacency matrix</b> ตาราง n×n ที่ช่อง (i,j) เป็น 1 ถ้ามีเส้นจาก i ไป j ใช้พื้นที่ <b>O(n²)</b></p></div></div>
+<div class="demo"><h3>เล่น: ดู matrix ของ graph มีทิศ / ไม่มีทิศ</h3><div id="d-adj"></div></div>
+<h3>เดินสำรวจ graph: BFS กับ DFS</h3>
+<p><b>BFS</b> สำรวจทีละระดับเหมือนวงน้ำกระเพื่อม ใช้ <b>queue</b> ใน graph ไม่มีน้ำหนัก BFS ให้ <b>ทางสั้นสุด</b> (นับจำนวนเส้น) และใช้หา connected component ใน graph ไม่มีทิศได้ <b>DFS</b> เดินลึกไปทางเดียวจนตันแล้วถอยกลับ เหมือนเดินเขาวงกต ใช้ <b>stack</b> หรือ recursion</p>
 <div class="demo"><h3>เล่น: BFS / DFS ทีละก้าว (เริ่มที่ปม 1)</h3><div id="d-trav"></div></div>
 <h3>ตรวจ cycle และเรียงงาน (topological sort)</h3>
-<p>ในกราฟมีทิศ ตอน DFS ถ้าเดินไปเจอปมที่ "ยังอยู่ในสายที่กำลังเดิน" (สีเทา) = <b>back edge</b> = มี <b>cycle</b> แต่ถ้าเจอปมที่เสร็จไปแล้ว (สีดำ) ไม่ใช่ cycle · ถ้าไม่มี cycle (เป็น DAG) <b>topological sort</b> = เรียงปมให้ทุกเส้นชี้ไปข้างหน้า ใช้จัดตารางงานที่มีลำดับก่อนหลัง ได้จากการเรียงเวลา "ออก" ของ DFS กลับด้าน</p>
+<p>ใน graph มีทิศ ถ้า DFS เดินไปเจอปมที่ยังอยู่ในเส้นทางที่กำลังเดิน (สีเทา) เส้นนั้นเป็น <b>back edge</b> แปลว่ามี <b>cycle</b> ถ้าเจอปมที่เดินเสร็จแล้ว (สีดำ) ไม่นับเป็น cycle graph มีทิศที่ไม่มี cycle เรียกว่า DAG และ <b>topological sort</b> เรียงปมของ DAG ให้ทุกเส้นชี้ไปข้างหน้า ใช้จัดตารางงานที่มีลำดับก่อนหลัง หาได้โดยเรียงปมตามเวลาที่ DFS ออกจากปม จากหลังสุดไปแรกสุด</p>
 <div class="demo"><h3>เล่น: ติ๊กเพิ่มเส้น d → a แล้วดู DFS</h3><div id="d-cyc"></div></div>
 <div class="recap"><b>จำ</b><ul><li>matrix: มีทิศ (i,j)=1 คือ i→j · ไม่มีทิศ สมมาตร · พื้นที่ O(n²)</li><li>BFS: queue ทางสั้นสุด (ไม่มีน้ำหนัก) component · DFS: stack หา cycle ด้วย back edge</li><li>topological sort: ใช้กับ DAG จัดงานตามลำดับก่อนหลัง</li></ul></div>
 <div class="quiz" data-ch="c13"></div>
@@ -454,7 +454,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <h2>MST: เชื่อมทุกหมู่บ้านให้ถูกที่สุด</h2>
 <p class="goal">ตอบข้อ 5.62–5.64 และทำ Kruskal ด้วยมือได้</p>
 <div class="beat"><span class="tag p">ปัญหา</span><div><p>มี 5 หมู่บ้าน ต้องสร้างถนนให้ไปมาหากันได้ทุกคู่ (อาจอ้อมได้) โดยเสียค่าถนนรวมน้อยสุด</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>MST (Minimum Spanning Tree)</b> = ต้นไม้ที่เชื่อมทุกปม (ใช้ n−1 เส้น ไม่มีวง) ที่น้ำหนักรวม <b>น้อยกว่าหรือเท่ากับต้นไม้ครอบคลุมอื่นทุกต้น</b> (ไม่ได้การันตีว่าทางระหว่างสองปมสั้นสุด)</p><p><b>Kruskal</b> = เรียงเส้นจากถูก→แพง หยิบทีละเส้น ถ้า <b>สองปมอยู่คนละกลุ่ม</b> ก็เลือก (แล้วรวมกลุ่ม) ถ้าอยู่กลุ่มเดียวกันแล้วข้าม (เลือกจะเกิดวง) ใช้โครงสร้าง <b>disjoint set</b> ตอบว่าอยู่กลุ่มเดียวกันไหม · <b>Prim</b> = เริ่มจากปมเดียว แล้วขยายต้นไม้ทีละปมโดยหยิบเส้นที่ถูกที่สุดที่ออกจากต้นไม้ปัจจุบัน</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้</span><div><p><b>MST (Minimum Spanning Tree)</b> คือต้นไม้ที่เชื่อมทุกปม (ใช้ n−1 เส้น ไม่มีวง) ที่น้ำหนักรวม <b>น้อยกว่าหรือเท่ากับต้นไม้ครอบคลุมอื่นทุกต้น</b> (ไม่ได้การันตีว่าทางระหว่างสองปมสั้นสุด)</p><p><b>Kruskal</b> เรียงเส้นจากถูกไปแพง แล้วหยิบทีละเส้น ถ้าปลายสองข้าง <b>อยู่คนละกลุ่ม</b> ให้เลือกเส้นนั้นและรวมสองกลุ่ม ถ้าอยู่กลุ่มเดียวกันแล้วให้ข้าม เพราะเลือกแล้วจะเกิดวง Kruskal ใช้ <b>disjoint set</b> check ว่าสองปมอยู่กลุ่มเดียวกันหรือไม่ <b>Prim</b> เริ่มจากปมเดียว แล้วขยายต้นไม้ทีละปม โดยหยิบเส้นที่ถูกที่สุดที่ออกจากต้นไม้ปัจจุบัน</p></div></div>
 <div class="demo"><h3>เล่น: Kruskal ทีละเส้น (เส้นเขียว = เลือก, เส้นแดงประ = ข้าม)</h3><div id="d-kru"></div></div>
 <div class="recap"><b>จำ</b><ul><li>Kruskal เพิ่ม "เส้น" + disjoint set · Prim เพิ่ม "ปม"</li><li>MST ใช้ n−1 เส้น น้ำหนักรวมน้อยสุด</li><li>Kruskal ข้ามเส้นที่ปลายสองข้างอยู่กลุ่มเดียวกัน</li></ul></div>
 <div class="quiz" data-ch="c14"></div>
@@ -465,15 +465,15 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <span class="lv">ด่าน 15</span>
 <h2>ทางสั้นสุด: Dijkstra → Bellman-Ford → Floyd-Warshall</h2>
 <p class="goal">ตอบข้อ 5.65–5.70 และกรอกตาราง Bellman-Ford (Part I ข้อ 4)</p>
-<div class="beat"><span class="tag p">ปัญหา</span><div><p>จากปม S ไปปมอื่น ๆ ทางไหนรวมน้ำหนักน้อยสุด (นี่ไม่ใช่ MST: MST เชื่อมทุกปมให้รวมถูก ส่วนนี้ถามทางสั้นสุดจาก S ไปแต่ละปม)</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้ 1</span><div><p><b>Dijkstra</b>: ทุกรอบเลือกปมที่ยังไม่ปิดซึ่งมีระยะน้อยสุด "ปิด" มัน (ถือว่าระยะนี้สุดท้ายแล้ว) แล้วลองปรับระยะของเพื่อนบ้าน (relax) เร็ว O((V+E) log V) เมื่อใช้ priority queue (binary heap)</p></div></div>
+<div class="beat"><span class="tag p">ปัญหา</span><div><p>จากปม S ไปปมอื่น ๆ ทางไหนรวมน้ำหนักน้อยสุด โจทย์นี้ต่างจาก MST ซึ่งหาชุดเส้นที่เชื่อมทุกปมด้วยน้ำหนักรวมน้อยสุด ส่วนโจทย์นี้หาทางสั้นสุดจาก S ไปแต่ละปม</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้ 1</span><div><p><b>Dijkstra</b> เลือกปมที่ยังไม่ปิดและมีระยะน้อยสุดในแต่ละรอบ ปิดปมนั้น (ถือว่าได้ระยะสุดท้ายแล้ว) แล้วลองปรับระยะของเพื่อนบ้าน (relax) ถ้าใช้ priority queue แบบ binary heap จะใช้เวลา O((V+E) log V)</p></div></div>
 <div class="demo"><h3>เล่น: Dijkstra ทีละรอบ</h3><div id="d-dij"></div></div>
-<div class="beat"><span class="tag c">ข้อเสีย</span><div><p><b>ห้ามมีเส้นน้ำหนักลบ</b> ตัวอย่าง S→A 2, S→B 3, B→A −2: Dijkstra ปิด A ที่ระยะ 2 ก่อน แต่ทางจริงคือ S→B→A = 3−2 = 1 ซึ่งดีกว่า ทว่า A ถูกปิดไปแล้วจึงไม่ถูกแก้</p></div></div>
-<div class="beat"><span class="tag s">ทางแก้ 2</span><div><p><b>Bellman-Ford</b>: ไม่เลือกปมใดเป็นพิเศษ ในแต่ละรอบ relax <b>ทุกเส้น</b> พร้อมกัน D(k, v) = ระยะสั้นสุดไป v ที่ใช้เส้น <b>ไม่เกิน k เส้น</b> · <b>แถว k คำนวณจากแถว k−1 เท่านั้น</b> (ใช้ค่าของแถวก่อน ห้ามใช้ค่าที่เพิ่งอัปเดตในแถวเดียวกัน) · หยุดเมื่อแถวใหม่เหมือนแถวก่อน รับเส้นลบได้ และตรวจ cycle ลบได้ แต่ช้ากว่า (O(VE))</p></div></div>
-<div class="demo"><h3>เล่น: กราฟข้อสอบ Part I ข้อ 4 · ลองคิดแถวก่อน แล้วกดดูเฉลย</h3><div id="d-bf"></div><p class="note">ตรวจตัวเอง: ทางจริงไป B สั้นสุดคือ S→A→C→E→B = 10+10+10−33 = −3 และไป D = −3+20 = 17</p></div>
-<div class="beat"><span class="tag s">ทางแก้ 3</span><div><p><b>Floyd-Warshall</b>: ทางสั้นสุด <b>ทุกคู่ปม</b> (ตารางเริ่มจากเส้นตรง แล้วลองอ้อมผ่านปม k ทีละปม) O(V³) ตรวจ cycle ลบได้จาก <b>เส้นทแยง</b> ของเมทริกซ์ ถ้ามีค่าติดลบ (D[i][i] &lt; 0) = มี cycle ลบ</p></div></div>
+<div class="beat"><span class="tag c">ข้อเสีย</span><div><p><b>Dijkstra ใช้กับเส้นน้ำหนักลบไม่ได้</b> เช่น S→A 2, S→B 3, B→A −2 Dijkstra ปิด A ที่ระยะ 2 ก่อน แต่ทาง S→B→A ยาว 3−2 = 1 ซึ่งสั้นกว่า และเพราะปิด A ไปแล้ว Dijkstra จึงไม่แก้ค่าให้</p></div></div>
+<div class="beat"><span class="tag s">ทางแก้ 2</span><div><p><b>Bellman-Ford</b> ไม่เลือกปมใดเป็นพิเศษ แต่ relax <b>ทุกเส้น</b> ในทุกรอบ D(k, v) คือระยะสั้นสุดไป v ที่ใช้เส้น <b>ไม่เกิน k เส้น</b> <b>แถว k คำนวณจากแถว k−1 เท่านั้น</b> ห้ามใช้ค่าที่เพิ่ง update ในแถวเดียวกัน หยุดเมื่อแถวใหม่เหมือนแถวก่อน Bellman-Ford รับเส้นลบได้และตรวจ cycle ลบได้ แต่ช้ากว่า Dijkstra (O(VE))</p></div></div>
+<div class="demo"><h3>เล่น: graph ข้อสอบ Part I ข้อ 4 · ลองคิดแถวก่อน แล้วกดดูเฉลย</h3><div id="d-bf"></div><p class="note">ตรวจคำตอบ ทางสั้นสุดไป B คือ S→A→C→E→B = 10+10+10−33 = −3 และทางไป D ยาว −3+20 = 17</p></div>
+<div class="beat"><span class="tag s">ทางแก้ 3</span><div><p><b>Floyd-Warshall</b> หาทางสั้นสุดของ <b>ทุกคู่ปม</b> เริ่มจากตารางของเส้นตรง แล้วลองอ้อมผ่านปม k ทีละปม ใช้เวลา O(V³) ถ้าช่องบน <b>เส้นทแยง</b> ของ matrix ติดลบ (D[i][i] &lt; 0) แปลว่ามี cycle ลบ</p></div></div>
 <div class="demo"><h3>เล่น: Floyd-Warshall กับ cycle ลบ</h3><div id="d-floyd"></div></div>
-<div class="beat"><span class="tag i">DAG</span><div><p><b>ทางสั้นสุดใน DAG</b>: ทำ topological sort ก่อน แล้วไล่ปมตามลำดับ relax เส้นออกของแต่ละปมครั้งเดียว ใช้เวลา linear และรับเส้นลบได้</p></div></div>
+<div class="beat"><span class="tag i">DAG</span><div><p><b>ทางสั้นสุดใน DAG</b> ทำ topological sort ก่อน แล้วไล่ปมตามลำดับนั้น relax เส้นออกของแต่ละปมครั้งเดียว ใช้เวลา linear (O(V+E)) และรับเส้นลบได้</p></div></div>
 <h3>เลือกใช้อะไรดี</h3>
 <table><tr><th>โจทย์</th><th>เลือก</th></tr>
 <tr><td>ไม่มีน้ำหนัก</td><td>BFS</td></tr>
@@ -481,7 +481,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <tr><td>จุดเริ่มเดียว มีเส้นลบ / ตรวจ cycle ลบ</td><td>Bellman-Ford</td></tr>
 <tr><td>ทุกคู่ปม</td><td>Floyd-Warshall</td></tr>
 <tr><td>เป็น DAG</td><td>topological sort + relax</td></tr></table>
-<div class="exam"><b>กับดักตาราง Bellman-Ford</b> เวลาคำนวณแถว k ต้องใช้ค่าของ "แถว k−1" เสมอ ไม่ใช่ค่าที่เพิ่งคำนวณในแถวเดียวกัน (เช่นแถว 2: B มาจาก A ของแถว 1)</div>
+<div class="exam"><b>กับดักตาราง Bellman-Ford</b> เวลาคำนวณแถว k ต้องใช้ค่าของ "แถว k−1" เสมอ ไม่ใช่ค่าที่เพิ่งคำนวณในแถวเดียวกัน (เช่น แถว 2 คิดค่า B จาก A ของแถว 1)</div>
 <div class="recap"><b>จำ</b><ul><li>Dijkstra: ห้ามเส้นลบ · O((V+E) log V) ด้วย heap</li><li>Bellman-Ford: รับเส้นลบ ตรวจ cycle ลบได้ · แถว k จากแถว k−1</li><li>Floyd-Warshall: ทุกคู่ปม · cycle ลบ = เส้นทแยงติดลบ</li><li>DAG: topological sort แล้วคำนวณ linear</li></ul></div>
 <div class="quiz" data-ch="c15"></div>
 </section>
@@ -490,7 +490,7 @@ v.reserve(100);         // ขอความจุ 100 (ย้ายบ้า�
 <section class="ch" id="c16">
 <span class="lv">ด่านสุดท้าย</span>
 <h2>สอบจำลอง และทบทวนข้อที่เคยผิด</h2>
-<p class="goal">สุ่มข้อจากทุกด่านมาสอบแบบปิดตำรา ได้ใกล้เคียงข้อสอบจริงที่สุด · เขียนคำตอบเติมคำด้วย ข้อสอบ 2023 หักข้อผิด −0.5 ต่อข้อ ปีนี้ถ้าไม่หัก ให้ติ๊กออก (ยืนยันกับอาจารย์/TA อีกครั้ง)</p>
+<p class="goal">สุ่มข้อจากทุกด่านมาให้ทำแบบปิดตำรา ข้อเติมคำต้องพิมพ์คำตอบเอง ข้อสอบ 2023 หัก 0.5 คะแนนต่อข้อที่ตอบผิด ถ้าปีนี้ไม่หัก ให้ติ๊กตัวเลือกหักคะแนนออก (ถามอาจารย์หรือ TA ให้แน่ใจก่อน)</p>
 <div id="mock"></div>
 </section>
 </main>
