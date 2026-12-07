@@ -77,6 +77,17 @@
 
   /* ---------- เจ้าของเว็บ: รับ private key จากลิงก์ #admin=... ครั้งเดียว ---------- */
   var ownerKey = null;
+
+  /* ---------- ให้สคริปต์อื่น (แชต) ใช้การเชื่อมต่อเดียวกัน ---------- */
+  var ext = [];
+  window.DSA_MQ = {
+    base: BASE, device: device,
+    owner: function () { return !!ownerKey; },
+    nick: function () { return showName() ? (ls('dsa-nick') || '') : ''; },
+    sub: function (prefix, cb) { ext.push({ p: prefix, cb: cb }); if (client && client.connected) client.subscribe(prefix + '#', { qos: 0 }); },
+    pub: function (t, payload, retain) { if (!client || !client.connected) return false; client.publish(t, payload, { retain: !!retain, qos: 0 }); return true; },
+    connected: function () { return !!(client && client.connected); }
+  };
   (function adminFromHash() {
     var m = location.hash.match(/^#admin=([A-Za-z0-9_\-]+)$/);
     if (!m) return;
@@ -325,6 +336,7 @@
     client.on('connect', function () {
       clearTimeout(failed);
       client.subscribe(ROOT + '+', { qos: 0 });
+      ext.forEach(function (x) { client.subscribe(x.p + '#', { qos: 0 }); });
       if (ownerKey) client.subscribe(HIST + '+', { qos: 0 });
       beat();
       clearInterval(timer); timer = setInterval(function () { beat(); render(); }, BEAT);
@@ -332,6 +344,7 @@
     });
     client.on('message', function (t, msg) {
       var s = msg && msg.toString();
+      for (var xi = 0; xi < ext.length; xi++) if (t.indexOf(ext[xi].p) === 0) { try { ext[xi].cb(t, s); } catch (err) {} return; }
       if (t.indexOf(HIST) === 0) { gotHist(t.slice(HIST.length).slice(0, 24), s); return; }
       if (!s) { delete seen[t]; render(); return; }           // แท็บนั้นปิดแล้ว (Last Will)
       try {
