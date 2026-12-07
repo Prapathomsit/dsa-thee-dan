@@ -9,7 +9,8 @@
 (function () {
   'use strict';
   var LIB = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
-  var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  // ธ.ค. 2026: EMQX เลิกเก็บข้อความ retained ใหม่ (แชตย้อนหลัง/รูป/ประวัติหาย) จึงใช้ HiveMQ เป็นหลัก
+  var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
   // เปิดจากเครื่องตัวเอง (localhost) ใช้ห้องทดสอบแยก จะได้ไม่ปนกับคนใช้จริง
   var LIVE = /(^|\.)github\.io$/.test(location.hostname);
   var BASE = 'prapathomsit/dsa-thee-dan/' + (LIVE ? 'v1' : 'test') + '/';

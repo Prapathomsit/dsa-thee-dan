@@ -29,6 +29,8 @@
     } else return null;
     if (id && !/^[\w-]{11}$/.test(id)) id = '';
     if (list && !/^[\w-]{10,64}$/.test(list)) list = '';
+    // list=RD... คือ Mix ที่ YouTube สุ่มให้แต่ละคน ฝังในเว็บอื่นไม่ได้ ถ้ามีคลิปอยู่แล้วให้เล่นคลิปนั้นอย่างเดียว
+    if (id && /^RD/.test(list)) list = '';
     if (!id && !list) return null;
     var t = parseInt(u.searchParams.get('t') || u.searchParams.get('start') || '0', 10) || 0;
     return { id: id, list: list, t: t };
@@ -60,6 +62,7 @@
       '<button type="button" class="mu-i" id="muStop" title="หยุดเพลงแล้วเลือกเพลงใหม่ได้">ปิดเพลง</button>' +
     '</div>' +
     '<div class="mu-body" id="muBody">' +
+      '<p class="mu-err mu-hint" id="muHint" role="status" hidden></p>' +
       '<div class="mu-video" id="muVideo"><p class="mu-empty">วางลิงก์ YouTube ด้านล่าง เป็นคลิปเดียวหรือ playlist ก็ได้</p></div>' +
       '<div class="mu-pre" id="muPre">' + PRESETS.map(function (p) { return '<button type="button" data-u="' + p[1] + '">' + p[0] + '</button>'; }).join('') + '</div>' +
       '<form class="mu-form" id="muForm"><input id="muUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="วางลิงก์ YouTube" aria-label="ลิงก์ YouTube" autocomplete="off"><button type="submit">เล่น</button></form>' +
@@ -118,16 +121,35 @@
     var f = frame(); if (!f || e.source !== f.contentWindow) return;
     var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
     if (!d) return;
-    if (d.event === 'onReady') applyVol();
+    if (d.event === 'onReady') { applyVol(); listen(); }
+    if (d.event === 'onError') { blocked(d.info); return; }
     var st = d.info && typeof d.info.playerState === 'number' ? d.info.playerState : (d.event === 'onStateChange' ? d.info : null);
-    if (st === 1) { paused = false; paintCtl(); } else if (st === 2) { paused = true; paintCtl(); }
+    if (st === 1) { played = true; hint(''); paused = false; paintCtl(); } else if (st === 2) { paused = true; paintCtl(); }
   });
+  var played = false, hintT = 0, cur = '';
+  function listen() {
+    var f = frame(); if (!f) return;
+    try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mu', channel: 'widget' }), '*'); } catch (e) {}
+    ['onReady', 'onStateChange', 'onError'].forEach(function (ev) { cmd('addEventListener', [ev]); });
+  }
+  function hint(t, html) { var h = $('#muHint'); if (html) h.innerHTML = html; else h.textContent = t; h.hidden = !t && !html; }
+  function ytLink() { var p = parse(cur); return p ? 'https://www.youtube.com/' + (p.id ? 'watch?v=' + p.id : 'playlist?list=' + p.list) : 'https://www.youtube.com/'; }
+  // 101/150/152/153 = เจ้าของคลิปไม่ให้เล่นบนเว็บอื่น (เจอบ่อยกับเพลงของค่ายเพลง), 100 = คลิปถูกลบหรือเป็นส่วนตัว
+  function blocked(code) {
+    played = true; clearTimeout(hintT);
+    var why = code === 100 ? 'คลิปนี้ถูกลบหรือตั้งเป็นส่วนตัว' : code === 2 ? 'ลิงก์นี้ไม่ถูกต้อง' : 'เจ้าของคลิปไม่อนุญาตให้เล่นบนเว็บอื่น (เจอบ่อยกับเพลงของค่ายเพลงและ MV)';
+    hint('', '<b>เล่นคลิปนี้ไม่ได้:</b> ' + esc(why) + ' ลองค้นชื่อเพลงต่อด้วย "lyrics", "cover" หรือ "lofi" แล้วเลือกคลิปอื่น หรือ <a href="' + esc(ytLink()) + '" target="_blank" rel="noopener">เปิดใน YouTube ↗</a>');
+  }
   function hook(f) {
     f.addEventListener('load', function () {
       // บอก player ว่าเราฟังอยู่ แล้วตั้งเสียงซ้ำสองสามครั้ง เผื่อ player ยังไม่พร้อม
-      try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mu' }), '*'); } catch (e) {}
+      [0, 600, 2000].forEach(function (t) { setTimeout(listen, t); });
       [300, 1200, 3000, 6000].forEach(function (t) { setTimeout(applyVol, t); });
     });
+    // มือถือบางรุ่น (โดยเฉพาะ iPhone) ไม่ยอมให้เล่นอัตโนมัติ ต้องแตะปุ่มเล่นในวิดีโอเอง
+    clearTimeout(hintT); hintT = setTimeout(function () {
+      if (!played) hint('ถ้ายังไม่มีเสียง แตะปุ่ม ▶ ในวิดีโอ 1 ครั้ง และเช็กว่าเครื่องไม่ได้ปิดเสียงอยู่');
+    }, 7000);
   }
   $('#muVol').addEventListener('input', function () { vol = +this.value; if (vol > 0) muted = false; applyVol(); saveVol(); paintCtl(); });
   $('#muMute').addEventListener('click', function () { muted = !muted; if (!muted && vol === 0) vol = 40; applyVol(); saveVol(); paintCtl(); });
@@ -137,7 +159,7 @@
   function play(url) {
     var p = parse(url), err = $('#muErr');
     if (!p) { err.textContent = 'ลิงก์นี้ไม่ใช่ลิงก์ YouTube ลองคัดลอกลิงก์จากปุ่มแชร์ของ YouTube'; err.hidden = false; return; }
-    err.hidden = true;
+    err.hidden = true; cur = url; played = false; hint('');
     $('#muVideo').innerHTML = '<iframe src="' + embed(p) + '" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     $('#muNow').textContent = p.list ? 'playlist' : 'กำลังเล่น';
     hook(frame()); paused = false; $('#muCtl').hidden = false; paintCtl();
@@ -145,7 +167,7 @@
     remember(url); paintRecent(); $('#muUrl').value = '';
     btn.classList.add('run');
   }
-  function stop() { $('#muVideo').innerHTML = '<p class="mu-empty">วางลิงก์ YouTube ด้านล่าง เป็นคลิปเดียวหรือ playlist ก็ได้</p>'; $('#muNow').textContent = ''; $('#muCtl').hidden = true; window.__musicOn = false; btn.classList.remove('run'); }
+  function stop() { clearTimeout(hintT); hint(''); $('#muVideo').innerHTML = '<p class="mu-empty">วางลิงก์ YouTube ด้านล่าง เป็นคลิปเดียวหรือ playlist ก็ได้</p>'; $('#muNow').textContent = ''; $('#muCtl').hidden = true; window.__musicOn = false; btn.classList.remove('run'); }
 
   $('#muForm').addEventListener('submit', function (e) { e.preventDefault(); play($('#muUrl').value); });
   $('#muPre').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (b) play(b.getAttribute('data-u')); });

@@ -48,7 +48,7 @@ h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
 <div class="how"><div><b>1 · อ่านเรื่อง</b>อ่านสั้น ๆ ดูภาพ</div><div><b>2 · เล่นตัวจำลอง</b>กดปุ่มดูมันทำงานทีละก้าว</div><div><b>3 · ตอบข้อสอบ</b>ตอบก่อน แล้วค่อยดูเฉลย</div><div><b>4 · ทบทวนข้อผิด</b>ด่านสุดท้ายมีสอบจำลอง</div></div>
 </header>
 
-<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><button type="button" id="aiBtn" class="ai-btn" aria-expanded="false" aria-controls="aiPanel">ถาม AI</button><button type="button" id="tmBtn" class="tm-btn ghost" aria-expanded="false" aria-controls="tmPop">จับเวลา</button><button type="button" id="spBtn" class="tm-btn ghost sp-btn" aria-expanded="false" aria-controls="spBox">กระดาษทด</button><button type="button" id="muBtn" class="tm-btn ghost sp-btn" aria-expanded="false" aria-controls="muBox">เพลง</button><button type="button" id="chBtn" class="tm-btn ghost sp-btn" aria-expanded="false" aria-controls="chBox">แชต</button><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div><span id="online" class="online" role="status" aria-live="off" hidden></span></div><div id="navchips"></div></div></nav>
+<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><button type="button" id="aiBtn" class="ai-btn" aria-expanded="false" aria-controls="aiPanel">ถาม AI</button><button type="button" id="tmBtn" class="tm-btn ghost" aria-expanded="false" aria-controls="tmPop">จับเวลา</button><button type="button" id="spBtn" class="tm-btn ghost sp-btn" aria-expanded="false" aria-controls="spBox">กระดาษทด</button><button type="button" id="muBtn" class="tm-btn ghost sp-btn" aria-expanded="false" aria-controls="muBox">เพลง</button><button type="button" id="chBtn" class="tm-btn ghost sp-btn" aria-expanded="false" aria-controls="chBox">แชต</button><button type="button" id="ntBtn" class="tm-btn ghost sp-btn" aria-expanded="false" aria-controls="ntBox">โน้ต</button><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div><span id="online" class="online" role="status" aria-live="off" hidden></span></div><div id="navchips"></div></div></nav>
 
 <main>
 <style>
@@ -259,6 +259,26 @@ input[type=range]{height:32px}
 .ch-empty{color:var(--mute);font-size:13px;text-align:center;margin:auto}
 .ch-form{margin:0;padding:8px;border-top:1px solid var(--line)}
 .ch-note{font-size:11px;color:var(--mute);margin:0;padding:0 8px 8px}
+.ch-box{position:fixed}
+.ch-tool{flex:none;padding:2px 7px}
+.ch-img{display:block;max-width:100%;max-height:200px;margin-top:4px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.ch-wait{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.ch-draw{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px}
+.ch-draw[hidden],.ch-log[hidden],.ch-form[hidden]{display:none}
+.ch-dt{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.ch-cw{flex:1;min-height:120px;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.ch-cw canvas{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+.ch-da{display:flex;justify-content:flex-end;gap:6px}
+.ch-lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.ch-lb[hidden]{display:none}
+.ch-lb img{max-width:94vw;max-height:92vh;border-radius:8px;background:#fff}
+.nt-box{display:flex;flex-direction:column;min-width:260px}
+.nt-top,.nt-foot{display:flex;gap:6px;padding:8px;align-items:center;flex-wrap:wrap}
+.nt-top select{flex:1;min-width:0;min-height:28px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:2px 4px}
+.nt-text{flex:1;min-height:80px;margin:0 8px;resize:none;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;line-height:1.6}
+.nt-grip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--line) 50%,var(--line) 60%,transparent 60%,transparent 70%,var(--line) 70%,var(--line) 80%,transparent 80%)}
+.nt-clip{position:fixed;z-index:40;min-height:30px;padding:3px 12px;font-size:13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.nt-clip[hidden]{display:none}
 @media (max-width:560px){.prog{flex-wrap:wrap}.prog .pbar{order:9;flex:1 1 100%}}
 .mu-ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid var(--line)}
 .mu-ctl[hidden]{display:none}
@@ -275,6 +295,8 @@ input[type=range]{height:32px}
 .mu-form{display:flex;gap:6px;margin-top:8px}
 .mu-form input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
 .mu-err{color:var(--bad);font-size:12.5px;margin:6px 0 0}
+.mu-hint{color:var(--ink);background:var(--soft);border-left:3px solid var(--bad);padding:6px 8px;border-radius:6px;margin:0 0 6px;line-height:1.5}
+.mu-hint a{color:var(--accent)}
 .mu-recent{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:6px}
 .mu-recent small{color:var(--mute);font-size:11.5px}
 .mu-r{min-height:26px;padding:1px 4px;font-size:12px;background:transparent;color:var(--accent);border:0;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1238,17 +1260,18 @@ void knapsack(int step, int sumP, int sumW) {
 </main>
 <footer style="max-width:940px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:14px">สื่อการเรียนที่นักศึกษาทำเพื่อทบทวนเอง ไม่ใช่เอกสารทางการของรายวิชา ข้อที่ติดป้าย "ข้อสอบ 2023" ดัดแปลงมาจากข้อสอบปลายภาคปี 2023 ส่วนข้ออื่นเขียนใหม่ เฉลยเป็นของผู้จัดทำ อาจต่างจากเฉลยของอาจารย์ ให้ยืนยันกับผู้สอนเมื่อสงสัย</footer>
 
-<script src="quiz.js?v=20261207184440"></script>
-<script src="core.js?v=20261207184440"></script>
-<script src="demos1.js?v=20261207184440"></script>
-<script src="demos2.js?v=20261207184440"></script>
-<script src="demos3.js?v=20261207184440"></script>
-<script src="presence.js?v=20261207184440"></script>
-<script src="ai.js?v=20261207184440"></script>
-<script src="scratch.js?v=20261207184440"></script>
-<script src="update.js?v=20261207184440"></script>
-<script src="music.js?v=20261207184440"></script>
-<script src="chat.js?v=20261207184440"></script>
-<script src="timer.js?v=20261207184440"></script>
+<script src="quiz.js?v=20261207212221"></script>
+<script src="core.js?v=20261207212221"></script>
+<script src="demos1.js?v=20261207212221"></script>
+<script src="demos2.js?v=20261207212221"></script>
+<script src="demos3.js?v=20261207212221"></script>
+<script src="presence.js?v=20261207212221"></script>
+<script src="ai.js?v=20261207212221"></script>
+<script src="scratch.js?v=20261207212221"></script>
+<script src="update.js?v=20261207212221"></script>
+<script src="music.js?v=20261207212221"></script>
+<script src="chat.js?v=20261207212221"></script>
+<script src="notes.js?v=20261207212221"></script>
+<script src="timer.js?v=20261207212221"></script>
 </body>
 </html>
