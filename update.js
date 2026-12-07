@@ -11,6 +11,7 @@
   var fresh = null, bar = null;
 
   function busy() {
+    if (window.__musicOn) return true;   // กำลังเปิดเพลงอยู่ รีเฟรชแล้วเพลงจะหยุด
     var a = document.activeElement;
     return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'radio'));
   }
