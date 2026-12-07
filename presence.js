@@ -10,6 +10,7 @@
   var LIB = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
   var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   var ROOT = 'prapathomsit/dsa-thee-dan/v1/online/';
+  var HIST = 'prapathomsit/dsa-thee-dan/v1/hist/';   // บันทึกสะสมของแต่ละเครื่อง (retained, 1 ข้อความต่อเครื่อง)
   var GEO = 'https://get.geojs.io/v1/ip/geo.json';
   var BEAT = 20000;          // ส่งสถานะซ้ำทุก 20 วินาที
   var STALE = 150000;        // ไม่ได้ยินเกิน 2.5 นาทีถือว่าออกไปแล้ว
@@ -33,8 +34,28 @@
   var since = 0; try { since = +sessionStorage.getItem('dsa-since') || 0; } catch (e) {}
   if (!since || Date.now() - since > 86400000) { since = Date.now(); try { sessionStorage.setItem('dsa-since', String(since)); } catch (e) {} }
   var topic = ROOT + tab;
+
+  /* ---------- บันทึกสะสมของเครื่องนี้ ----------
+     f = เข้าครั้งแรก, l = เห็นล่าสุด, ms = เวลาที่เปิดหน้าเว็บอยู่รวม, v = จำนวนครั้งที่เข้า (นับแท็บที่เปิดใหม่)
+     t = เวลานับครั้งล่าสุด ใช้ร่วมกันทุกแท็บในเครื่อง เปิดหลายแท็บพร้อมกันเวลาจึงไม่ถูกนับซ้ำ */
+  function hget() { var h = null; try { h = JSON.parse(ls('dsa-hist') || 'null'); } catch (e) {} return h && typeof h.f === 'number' ? h : { f: Date.now(), l: Date.now(), ms: 0, v: 0, t: 0 }; }
+  function hset(h) { ls('dsa-hist', JSON.stringify(h)); }
+  (function () {
+    var h = hget(), fresh = false;
+    try { fresh = !sessionStorage.getItem('dsa-counted'); sessionStorage.setItem('dsa-counted', '1'); } catch (e) {}
+    if (fresh) h.v = (h.v || 0) + 1;
+    h.l = Date.now(); hset(h);
+  })();
+  function tick() {
+    var h = hget(), now = Date.now();
+    if (!document.hidden) { var d = now - (h.t || 0); if (d > 0 && d < 45000) h.ms += d; h.l = now; }
+    h.t = now; hset(h); return h;
+  }
   var seen = {};             // tabTopic -> {d, at, x (ciphertext), info}
   var client = null, brokerIdx = 0, timer = null, secret = '';
+  var hist = {};             // เฉพาะเจ้าของเว็บ: device -> {f,l,m,v,x,info} สำรองไว้ใน localStorage dsa-hist-cache
+  try { hist = JSON.parse(ls('dsa-hist-cache') || '{}') || {}; } catch (e) { hist = {}; }
+  function saveHist() { ls('dsa-hist-cache', JSON.stringify(hist)); }
 
   /* ---------- เจ้าของเว็บ: รับ private key จากลิงก์ #admin=... ครั้งเดียว ---------- */
   var ownerKey = null;
@@ -113,6 +134,22 @@
     }).catch(function () { entry.info = { n: '(ถอดรหัสไม่ได้)' }; renderList(); });
   }
 
+  function gotHist(dev, s) {
+    if (!ownerKey || !s) return;
+    try {
+      var o = JSON.parse(s), now = Date.now();
+      if (!o || typeof o.l !== 'number' || o.l > now + 3600000 || typeof o.x !== 'string' || o.x.length > 1000) return;
+      var old = hist[dev];
+      if (old && old.l > o.l) return;                       // ของที่เก็บไว้ใหม่กว่า
+      var e = { f: +o.f || o.l, l: o.l, m: Math.max(0, Math.min(1e6, +o.m || 0)), v: Math.max(0, Math.min(1e5, +o.v || 0)), x: o.x, info: old && old.x === o.x ? old.info : null };
+      hist[dev] = e;
+      if (e.info) { saveHist(); renderList(); return; }
+      subtle.decrypt(ALG, ownerKey, unb64(e.x)).then(function (buf) {
+        e.info = JSON.parse(new TextDecoder().decode(buf)); saveHist(); renderList();
+      }).catch(function () { delete hist[dev]; });
+    } catch (err) {}
+  }
+
   /* ---------- ตัวนับ ---------- */
   function devices() {
     var now = Date.now(), devs = {};
@@ -138,7 +175,7 @@
   }
 
   /* ---------- รายชื่อ (เฉพาะเจ้าของเว็บ) ---------- */
-  var list = null;
+  var list = null, view = 'now';
   function setupOwner() {
     if (!ownerKey) return;
     el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-expanded', 'false');
@@ -146,23 +183,58 @@
     list = document.createElement('div');
     list.className = 'own-list'; list.id = 'ownList'; list.hidden = true;
     document.body.appendChild(list);
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-view]');
+      if (b) { view = b.getAttribute('data-view'); renderList(); }
+    });
     function toggle() {
       list.hidden = !list.hidden; el.setAttribute('aria-expanded', String(!list.hidden));
       if (!list.hidden) { var r = el.getBoundingClientRect(); list.style.top = (r.bottom + 6) + 'px'; list.style.right = Math.max(8, window.innerWidth - r.right) + 'px'; renderList(); }
     }
     el.addEventListener('click', toggle);
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-    document.addEventListener('click', function (e) { if (!list.hidden && !list.contains(e.target) && !el.contains(e.target)) toggle(); });
+    document.addEventListener('click', function (e) { var path = e.composedPath ? e.composedPath() : [e.target]; if (!list.hidden && path.indexOf(list) < 0 && path.indexOf(el) < 0) toggle(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) { toggle(); el.focus(); } });
   }
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'เพิ่งเข้า' : m < 60 ? m + ' นาที' : Math.floor(m / 60) + ' ชม. ' + (m % 60) + ' นาที'; }
+  function placeOf(i) { return [i.c, i.r].filter(function (x, j, a) { return x && a.indexOf(x) === j; }).join(', ') + (i.cc && i.cc !== 'TH' ? ' (' + i.cc + ')' : ''); }
+  function mins(m) { return m < 60 ? m + ' นาที' : Math.floor(m / 60) + ' ชม. ' + (m % 60) + ' นาที'; }
+  function when(t) {
+    var d = new Date(t), now = new Date(), m = Math.round((Date.now() - t) / 60000);
+    if (m < 2) return 'เมื่อกี้';
+    if (m < 60) return m + ' นาทีที่แล้ว';
+    var hm = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    if (d.toDateString() === now.toDateString()) return 'วันนี้ ' + hm;
+    var y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return 'เมื่อวาน ' + hm;
+    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + hm;
+  }
+  function tabsBar(nNow, nHist) {
+    return '<div class="own-tabs" role="tablist"><button type="button" role="tab" data-view="now" aria-selected="' + (view === 'now') + '">ตอนนี้ ' + nNow + '</button>' +
+      '<button type="button" role="tab" data-view="hist" aria-selected="' + (view === 'hist') + '">ประวัติ ' + nHist + '</button><span>เห็นเฉพาะคุณ</span></div>';
+  }
+  function renderHist(nNow) {
+    var online = {}; var ds = devices(); Object.keys(ds).forEach(function (k) { online[k] = 1; });
+    var keys = Object.keys(hist).filter(function (k) { return k !== device && hist[k].info; });
+    keys.sort(function (a, b) { return hist[b].l - hist[a].l; });
+    list.innerHTML = tabsBar(nNow, keys.length) + (keys.length ? '<ul>' + keys.map(function (k) {
+      var e = hist[k], i = e.info || {}, on = online[k];
+      return '<li><b>' + esc(i.n || 'ไม่ระบุชื่อ') + (on ? ' <em class="own-on">● ออนไลน์</em>' : '') + '</b>' +
+        '<span>' + esc(placeOf(i) || 'ไม่ทราบตำแหน่ง') + '</span>' +
+        '<small>' + (on ? 'กำลังใช้งาน' : 'เข้าล่าสุด ' + when(e.l)) + ' · รวม ' + mins(e.m) + ' · เข้า ' + e.v + ' ครั้ง</small>' +
+        '<small>ครั้งแรก ' + when(e.f) + '</small></li>';
+    }).join('') + '</ul>' : '<p class="own-note">ยังไม่มีประวัติ คนที่เปิดเว็บเวอร์ชันใหม่จะเริ่มถูกบันทึก</p>') +
+      '<p class="own-note">เวลารวมนับเฉพาะตอนที่หน้าเว็บเปิดอยู่บนจอ · บันทึกเก็บบน server ฟรีและสำรองในเครื่องนี้ ถ้า server ล้างข้อมูล คนที่ไม่กลับมาอีกอาจหายจากรายการ</p>';
+  }
   function renderList() {
     if (!list || list.hidden) return;
     var ds = devices(), keys = Object.keys(ds);
+    if (view === 'hist') { renderHist(keys.length); return; }
     keys.sort(function (a, b) { return ds[a].self ? -1 : ds[b].self ? 1 : ds[a].since - ds[b].since; });
-    list.innerHTML = '<div class="own-h">กำลังใช้งาน ' + keys.length + ' คน <span>เห็นเฉพาะคุณ</span></div><ul>' + keys.map(function (k) {
+    var nh = Object.keys(hist).filter(function (k) { return k !== device && hist[k].info; }).length;
+    list.innerHTML = tabsBar(keys.length, nh) + '<ul>' + keys.map(function (k) {
       var d = ds[k], i = d.info || {};
-      var place = [i.c, i.r].filter(function (x, j, a) { return x && a.indexOf(x) === j; }).join(', ') + (i.cc && i.cc !== 'TH' ? ' (' + i.cc + ')' : '');
+      var place = placeOf(i);
       return '<li><b>' + esc(i.n || (!d.info && d.x ? 'กำลังถอดรหัส…' : 'ไม่ระบุชื่อ (ยังเปิดเว็บเวอร์ชันเก่า)')) + (d.self ? ' <em>(คุณ)</em>' : '') + '</b>' +
         '<span>' + esc(place || (d.self ? '' : 'ไม่ทราบตำแหน่ง')) + '</span>' +
         '<small>อยู่มา ' + ago(d.since) + (d.tabs > 1 ? ' · ' + d.tabs + ' แท็บ' : '') + '</small></li>';
@@ -171,7 +243,12 @@
 
   /* ---------- MQTT ---------- */
   function payload() { var o = { d: device, t: Date.now(), s: since }; if (secret) o.x = secret; return JSON.stringify(o); }
-  function beat() { if (client && client.connected) client.publish(topic, payload(), { retain: true, qos: 0 }); }
+  function beat() {
+    var h = tick();
+    if (!client || !client.connected) return;
+    client.publish(topic, payload(), { retain: true, qos: 0 });
+    if (secret) client.publish(HIST + device, JSON.stringify({ f: h.f, l: h.l, m: Math.round(h.ms / 60000), v: h.v, x: secret }), { retain: true, qos: 0 });
+  }
   function connect() {
     var url = BROKERS[brokerIdx];
     client = window.mqtt.connect(url, {
@@ -184,12 +261,14 @@
     client.on('connect', function () {
       clearTimeout(failed);
       client.subscribe(ROOT + '+', { qos: 0 });
+      if (ownerKey) client.subscribe(HIST + '+', { qos: 0 });
       beat();
       clearInterval(timer); timer = setInterval(function () { beat(); render(); }, BEAT);
       render();
     });
     client.on('message', function (t, msg) {
       var s = msg && msg.toString();
+      if (t.indexOf(HIST) === 0) { gotHist(t.slice(HIST.length).slice(0, 24), s); return; }
       if (!s) { delete seen[t]; render(); return; }           // แท็บนั้นปิดแล้ว (Last Will)
       try {
         var o = JSON.parse(s);
