@@ -1,6 +1,7 @@
 /* ตัวนับคนที่กำลังเปิดเว็บ + รายชื่อที่เจ้าของเว็บเห็นคนเดียว (ไม่มีเซิร์ฟเวอร์ของเรา ไม่เสียเงิน)
    - ใช้ public MQTT broker ฟรี แต่ละแท็บ publish สถานะ (retained) ไว้ที่ topic ของตัวเอง พร้อม Last Will ที่ลบสถานะทิ้ง
-   - ทุกคนเห็นแค่ "กำลังใช้งาน N คน" (นับเป็นเครื่อง หลายแท็บในเครื่องเดียวนับเป็น 1)
+   - ทุกคนเห็น "กำลังใช้งาน N คน" (นับเป็นเครื่อง) และกดดูรายชื่อเพื่อนที่ออนไลน์ได้: ชื่อเล่น จำนวนข้อที่ทำ ด่านที่อ่านอยู่
+     (ส่งแบบไม่เข้ารหัส ปิดการแสดงชื่อได้) ส่วนจังหวัดและประวัติเห็นเฉพาะเจ้าของเว็บ
    - เข้าเว็บครั้งแรกต้องใส่ชื่อเล่น ชื่อเล่นกับจังหวัดโดยประมาณ (จาก IP ผ่าน get.geojs.io) ถูกเข้ารหัสด้วย
      public key ของเจ้าของเว็บ (RSA-OAEP) ก่อนส่ง คนอื่นที่ดักฟัง broker อ่านไม่ได้
    - เครื่องของเจ้าของเว็บเก็บ private key ไว้ใน localStorage (ตั้งครั้งเดียวด้วยลิงก์ #admin=...) จึงถอดรหัสและเห็นรายชื่อได้
@@ -100,7 +101,7 @@
       wrap.innerHTML = '<form class="nick-card" id="nickForm"><h2 id="nickTitle">ก่อนเริ่ม ขอชื่อเล่นหน่อย</h2>' +
         '<label for="nickIn">ชื่อเล่น</label><input id="nickIn" maxlength="20" autocomplete="nickname" required placeholder="เช่น ไอซ์">' +
         '<button type="submit">เริ่มเรียน</button>' +
-        '<p class="nick-note">ชื่อเล่นและจังหวัดโดยประมาณ (คำนวณจาก IP) จะแสดงให้<b>เจ้าของเว็บคนเดียว</b>เห็นตอนที่คุณเปิดเว็บอยู่ ข้อมูลถูกเข้ารหัสก่อนส่ง ผู้ใช้คนอื่นเห็นแค่จำนวนคน ไม่เก็บประวัติ</p></form>';
+        '<p class="nick-note">ตอนที่คุณเปิดเว็บอยู่ <b>เพื่อนที่ออนไลน์จะเห็นชื่อเล่น จำนวนข้อที่ทำ และด่านที่อ่านอยู่</b> (ซ่อนชื่อได้ในรายชื่อที่มุมขวาบน) ส่วนจังหวัดโดยประมาณ (คำนวณจาก IP) และเวลาที่เข้าใช้ <b>เห็นเฉพาะเจ้าของเว็บ</b> และถูกเข้ารหัสก่อนส่ง</p></form>';
       document.body.appendChild(wrap);
       document.documentElement.classList.add('nick-lock');
       var inp = wrap.querySelector('#nickIn');
@@ -109,11 +110,44 @@
         e.preventDefault();
         var v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 20);
         if (!v) { inp.focus(); return; }
-        ls('dsa-nick', v);
+        ls('dsa-nick', v); ls('dsa-pub-notice', '1');
         wrap.remove();
         document.documentElement.classList.remove('nick-lock');
         done(v);
       });
+    });
+  }
+
+  /* ---------- ข้อมูลที่เพื่อนเห็น ---------- */
+  function showName() { return ls('dsa-public') !== '0'; }
+  function progress() {
+    var a = 0, k = 0;
+    try { var S = JSON.parse(localStorage.getItem('dsa2') || '{}'); Object.keys((S && S.ans) || {}).forEach(function (id) { a++; if (S.ans[id] && S.ans[id].ok) k++; }); } catch (e) {}
+    return { a: a, k: k };
+  }
+  function chapter() {
+    var m = location.hash.match(/^#([a-z0-9]+)$/), a = m && document.getElementById('nv-' + m[1]);
+    if (!a) return '';
+    var t = ''; a.childNodes.forEach(function (n) { if (n.nodeType === 3) t += n.textContent; });
+    return t.trim().slice(0, 30);
+  }
+  function myPub() { var p = progress(); return { n: showName() ? (ls('dsa-nick') || '') : '', a: p.a, k: p.k, c: chapter() }; }
+  function cleanPub(o) {
+    function num(v) { v = Math.round(+v); return v >= 0 && v < 100000 ? v : 0; }
+    return { n: typeof o.n === 'string' ? o.n.replace(/\s+/g, ' ').trim().slice(0, 20) : '', a: num(o.a), k: num(o.k), c: typeof o.c === 'string' ? o.c.slice(0, 30) : '' };
+  }
+  // ผู้ใช้เดิมที่ใส่ชื่อไว้ก่อนมีรายชื่อสาธารณะ: แจ้งครั้งเดียวว่าเพื่อนจะเห็นชื่อ
+  function pubNotice() {
+    if (ls('dsa-pub-notice') || !ls('dsa-nick')) return;
+    var t = document.createElement('div');
+    t.className = 'pub-toast'; t.setAttribute('role', 'status');
+    t.innerHTML = '<p><b>ใหม่:</b> ตอนนี้เพื่อนที่เปิดเว็บอยู่จะเห็นชื่อเล่น <b>' + esc(ls('dsa-nick')) + '</b> และจำนวนข้อที่คุณทำ กด "กำลังใช้งาน" มุมขวาบนเพื่อดูว่าใครเรียนอยู่ด้วย</p>' +
+      '<div><button type="button" data-a="ok">โอเค</button><button type="button" class="ghost" data-a="hide">ซ่อนชื่อฉัน</button></div>';
+    document.body.appendChild(t);
+    t.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'hide') { ls('dsa-public', '0'); beat(); render(); }
+      ls('dsa-pub-notice', '1'); t.remove();
     });
   }
 
@@ -173,25 +207,26 @@
       var d = devs[s.d] || (devs[s.d] = { tabs: 0, since: s.since, x: null, info: null });
       d.tabs++; d.since = Math.min(d.since, s.since); if (s.x) d.x = true;
       if (s.info) d.info = s.info;
+      if (s.pub && (!d.pubAt || s.at >= d.pubAt)) { d.pub = s.pub; d.pubAt = s.at; }
     });
     if (!devs[device]) devs[device] = { tabs: 1, since: since, info: { n: ls('dsa-nick') || '' }, self: true };
     else { devs[device].self = true; if (!devs[device].info) devs[device].info = { n: ls('dsa-nick') || '' }; }
+    devs[device].pub = myPub();
     return devs;
   }
   function render() {
     var n = Object.keys(devices()).length;
-    var html = '<i aria-hidden="true"></i>กำลังใช้งาน <b>' + n + '</b> คน' + (ownerKey ? ' <span class="own-caret" aria-hidden="true">▾</span>' : '');
+    var html = '<i aria-hidden="true"></i><span class="ol-l">กำลังใช้งาน </span><b>' + n + '</b> คน' + ' <span class="own-caret" aria-hidden="true">▾</span>';
     // เขียนทับเฉพาะตอนตัวเลขเปลี่ยน ไม่ให้แถบด้านบนวาดใหม่ทุก 20 วินาที
     if (el.hidden) el.hidden = false;
     if (el.innerHTML !== html) el.innerHTML = html;
-    el.title = ownerKey ? 'กดเพื่อดูว่าใครกำลังใช้งาน (เห็นเฉพาะเจ้าของเว็บ)' : 'จำนวนเครื่องที่เปิดเว็บนี้อยู่ตอนนี้ (หลายแท็บในเครื่องเดียวนับเป็น 1)';
+    el.title = 'กดเพื่อดูว่าใครกำลังเรียนอยู่ด้วย';
     renderList();
   }
 
-  /* ---------- รายชื่อ (เฉพาะเจ้าของเว็บ) ---------- */
+  /* ---------- รายชื่อ (ทุกคนเห็นชื่อเล่นกับจำนวนข้อ เจ้าของเว็บเห็นจังหวัดและประวัติเพิ่ม) ---------- */
   var list = null, view = 'now';
   function setupOwner() {
-    if (!ownerKey) return;
     el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-expanded', 'false');
     el.classList.add('own');
     list = document.createElement('div');
@@ -200,6 +235,9 @@
     list.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-view]');
       if (b) { view = b.getAttribute('data-view'); renderList(); }
+    });
+    list.addEventListener('change', function (e) {
+      if (e.target.id === 'pubName') { ls('dsa-public', e.target.checked ? '1' : '0'); beat(); renderList(); }
     });
     function toggle() {
       list.hidden = !list.hidden; el.setAttribute('aria-expanded', String(!list.hidden));
@@ -224,6 +262,7 @@
     return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + hm;
   }
   function tabsBar(nNow, nHist) {
+    if (!ownerKey) return '<div class="own-h">กำลังเรียนอยู่ด้วยกัน ' + nNow + ' คน</div>';
     return '<div class="own-tabs" role="tablist"><button type="button" role="tab" data-view="now" aria-selected="' + (view === 'now') + '">ตอนนี้ ' + nNow + '</button>' +
       '<button type="button" role="tab" data-view="hist" aria-selected="' + (view === 'hist') + '">ประวัติ ' + nHist + '</button><span>เห็นเฉพาะคุณ</span></div>';
   }
@@ -247,16 +286,23 @@
     keys.sort(function (a, b) { return ds[a].self ? -1 : ds[b].self ? 1 : ds[a].since - ds[b].since; });
     var nh = Object.keys(hist).filter(function (k) { return k !== device && hist[k].info; }).length;
     list.innerHTML = tabsBar(keys.length, nh) + '<ul>' + keys.map(function (k) {
-      var d = ds[k], i = d.info || {};
-      var place = placeOf(i);
-      return '<li><b>' + esc(i.n || (!d.info && d.x ? 'กำลังถอดรหัส…' : 'ไม่ระบุชื่อ (ยังเปิดเว็บเวอร์ชันเก่า)')) + (d.self ? ' <em>(คุณ)</em>' : '') + '</b>' +
-        '<span>' + esc(place || (d.self ? '' : 'ไม่ทราบตำแหน่ง')) + '</span>' +
-        '<small>อยู่มา ' + ago(d.since) + (d.tabs > 1 ? ' · ' + d.tabs + ' แท็บ' : '') + '</small></li>';
-    }).join('') + '</ul><p class="own-note">ตำแหน่งคำนวณจาก IP จึงคลาดได้ เช่น เน็ตมือถือมักขึ้นเป็นกรุงเทพฯ · ข้อมูลนี้ใครก็ส่งปลอมเข้ามาได้ ใช้ดูคร่าว ๆ เท่านั้น</p>';
+      var d = ds[k], i = d.info || {}, p = d.pub, name;
+      if (ownerKey) name = i.n || (p && p.n) || (!d.info && d.x ? 'กำลังถอดรหัส…' : 'ไม่ระบุชื่อ (ยังเปิดเว็บเวอร์ชันเก่า)');
+      else name = d.self ? (ls('dsa-nick') || 'คุณ') : (p && p.n) || 'ไม่ระบุชื่อ';
+      var hidden = ownerKey && p && !p.n && !d.self ? ' <em>(ซ่อนชื่อจากเพื่อน)</em>' : '';
+      var prog = p ? 'ทำไปแล้ว ' + p.a + ' ข้อ · ถูก ' + p.k + ' ข้อ' : 'ยังเปิดเว็บเวอร์ชันเก่า (รีเฟรชแล้วจะเห็นจำนวนข้อ)';
+      return '<li><b>' + esc(name) + (d.self ? ' <em>(คุณ)</em>' : '') + hidden + '</b>' +
+        '<span class="own-prog">' + prog + '</span>' +
+        (p && p.c ? '<small>กำลังอ่าน: ' + esc(p.c) + '</small>' : '') +
+        (ownerKey ? '<small>' + esc(placeOf(i) || (d.self ? '' : 'ไม่ทราบตำแหน่ง')) + '</small>' : '') +
+        '<small>อยู่มา ' + ago(d.since) + (d.tabs > 1 ? ' · ' + d.tabs + ' แท็บ' : '') + '</small>' +
+        (d.self ? '<label class="own-pub"><input type="checkbox" id="pubName"' + (showName() ? ' checked' : '') + '> ให้เพื่อนเห็นชื่อเล่นของฉัน</label>' : '') + '</li>';
+    }).join('') + '</ul>' + (ownerKey ? '<p class="own-note">จังหวัดและแท็บประวัติเห็นเฉพาะคุณ · ตำแหน่งคำนวณจาก IP จึงคลาดได้ · ข้อมูลนี้ใครก็ส่งปลอมเข้ามาได้ ใช้ดูคร่าว ๆ เท่านั้น</p>'
+      : '<p class="own-note">จำนวนข้อนับจากที่แต่ละคนตอบในเครื่องตัวเอง อัปเดตทุก 20 วินาที</p>');
   }
 
   /* ---------- MQTT ---------- */
-  function payload() { var o = { d: device, t: Date.now(), s: since }; if (secret) o.x = secret; return JSON.stringify(o); }
+  function payload() { var o = { d: device, t: Date.now(), s: since, p: myPub() }; if (secret) o.x = secret; return JSON.stringify(o); }
   function beat() {
     var h = tick();
     if (!client || !client.connected) return;
@@ -290,7 +336,7 @@
         if (!o || !o.d || (typeof o.t === 'number' && Date.now() - o.t > 120000)) return;
         var prev = seen[t];
         var x = typeof o.x === 'string' && o.x.length < 1000 ? o.x : null;
-        var e = { d: String(o.d).slice(0, 24), at: Date.now(), since: seenSince(String(o.d).slice(0, 24), o.s), x: x, info: prev && prev.x === x ? prev.info : null };
+        var e = { d: String(o.d).slice(0, 24), at: Date.now(), since: seenSince(String(o.d).slice(0, 24), o.s), x: x, info: prev && prev.x === x ? prev.info : null, pub: o.p && typeof o.p === 'object' ? cleanPub(o.p) : null };
         seen[t] = e;
         openInfo(e);
       } catch (err) { return; }
@@ -316,10 +362,13 @@
     s.onerror = function () { el.hidden = true; };
     document.head.appendChild(s);
   }
+  var lastPub = '';
+  setInterval(function () { var p = JSON.stringify(myPub()); if (p !== lastPub) { lastPub = p; if (client && client.connected) { beat(); renderList(); } } }, 3000);
+
   function start() {
     askNick().then(function (nick) {
       return Promise.all([geo().then(function (g) { return sealInfo(nick, g); }), ownerReady]);
-    }).then(function (r) { secret = r[0] || ''; setupOwner(); loadLib(); });
+    }).then(function (r) { secret = r[0] || ''; setupOwner(); loadLib(); pubNotice(); });
   }
   if (document.readyState === 'complete') setTimeout(start, 300);
   else window.addEventListener('load', function () { setTimeout(start, 300); });
