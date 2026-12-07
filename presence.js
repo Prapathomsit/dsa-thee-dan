@@ -10,8 +10,11 @@
   'use strict';
   var LIB = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
   var BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-  var ROOT = 'prapathomsit/dsa-thee-dan/v1/online/';
-  var HIST = 'prapathomsit/dsa-thee-dan/v1/hist/';   // บันทึกสะสมของแต่ละเครื่อง (retained, 1 ข้อความต่อเครื่อง)
+  // เปิดจากเครื่องตัวเอง (localhost) ใช้ห้องทดสอบแยก จะได้ไม่ปนกับคนใช้จริง
+  var LIVE = /(^|\.)github\.io$/.test(location.hostname);
+  var BASE = 'prapathomsit/dsa-thee-dan/' + (LIVE ? 'v1' : 'test') + '/';
+  var ROOT = BASE + 'online/';
+  var HIST = BASE + 'hist/';   // บันทึกสะสมของแต่ละเครื่อง (retained, 1 ข้อความต่อเครื่อง)
   var GEO = 'https://get.geojs.io/v1/ip/geo.json';
   var BEAT = 20000;          // ส่งสถานะซ้ำทุก 20 วินาที
   var STALE = 150000;        // ไม่ได้ยินเกิน 2.5 นาทีถือว่าออกไปแล้ว
@@ -186,6 +189,7 @@
     if (!ownerKey || !s) return;
     try {
       var o = JSON.parse(s), now = Date.now();
+      if (o && o.del) { if (hist[dev]) { delete hist[dev]; saveHist(); renderList(); } return; }   // เจ้าของเว็บสั่งลบรายการนี้
       if (!o || typeof o.l !== 'number' || o.l > now + 3600000 || typeof o.x !== 'string' || o.x.length > 1000) return;
       var old = hist[dev];
       if (old && old.l > o.l) return;                       // ของที่เก็บไว้ใหม่กว่า
