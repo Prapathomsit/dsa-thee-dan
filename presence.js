@@ -125,8 +125,10 @@
   }
   function render() {
     var n = Object.keys(devices()).length;
-    el.hidden = false;
-    el.innerHTML = '<i aria-hidden="true"></i>กำลังใช้งาน <b>' + n + '</b> คน' + (ownerKey ? ' <span class="own-caret" aria-hidden="true">▾</span>' : '');
+    var html = '<i aria-hidden="true"></i>กำลังใช้งาน <b>' + n + '</b> คน' + (ownerKey ? ' <span class="own-caret" aria-hidden="true">▾</span>' : '');
+    // เขียนทับเฉพาะตอนตัวเลขเปลี่ยน ไม่ให้แถบด้านบนวาดใหม่ทุก 20 วินาที
+    if (el.hidden) el.hidden = false;
+    if (el.innerHTML !== html) el.innerHTML = html;
     el.title = ownerKey ? 'กดเพื่อดูว่าใครกำลังใช้งาน (เห็นเฉพาะเจ้าของเว็บ)' : 'จำนวนเครื่องที่เปิดเว็บนี้อยู่ตอนนี้ (หลายแท็บในเครื่องเดียวนับเป็น 1)';
     renderList();
   }
