@@ -236,7 +236,8 @@ input[type=range]{height:32px}
 .sp-t[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .sp-tools select{min-height:28px;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:2px 4px}
 .sp-x{min-height:28px;min-width:28px;padding:0 6px;font-size:18px;line-height:1;background:transparent;color:var(--ink);border-color:transparent}
-#spCanvas{flex:1;width:100%;min-height:0;display:block;touch-action:none;cursor:crosshair;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.sp-area{flex:1;min-height:0;position:relative;overflow:hidden;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+#spCanvas{position:absolute;left:0;top:0;display:block;touch-action:none;cursor:crosshair}
 .sp-grip{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 50%,var(--line) 50%,var(--line) 60%,transparent 60%,transparent 70%,var(--line) 70%,var(--line) 80%,transparent 80%)}
 @media (max-width:560px){#ptext,.ol-l{display:none}.prog{gap:6px}.prog .tm-btn,.prog .ai-btn{padding:3px 9px}.pbar{min-width:20px}}
 .ai-btn{flex:none;min-height:30px;padding:3px 12px;border-radius:99px;font-size:13px}
@@ -1198,14 +1199,14 @@ void knapsack(int step, int sumP, int sumW) {
 </main>
 <footer style="max-width:940px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:14px">สื่อการเรียนที่นักศึกษาทำเพื่อทบทวนเอง ไม่ใช่เอกสารทางการของรายวิชา ข้อที่ติดป้าย "ข้อสอบ 2023" ดัดแปลงมาจากข้อสอบปลายภาคปี 2023 ส่วนข้ออื่นเขียนใหม่ เฉลยเป็นของผู้จัดทำ อาจต่างจากเฉลยของอาจารย์ ให้ยืนยันกับผู้สอนเมื่อสงสัย</footer>
 
-<script src="quiz.js?v=202612071803"></script>
-<script src="core.js?v=202612071803"></script>
-<script src="demos1.js?v=202612071803"></script>
-<script src="demos2.js?v=202612071803"></script>
-<script src="demos3.js?v=202612071803"></script>
-<script src="presence.js?v=202612071803"></script>
-<script src="ai.js?v=202612071803"></script>
-<script src="scratch.js?v=202612071803"></script>
-<script src="timer.js?v=202612071803"></script>
+<script src="quiz.js?v=202612071811"></script>
+<script src="core.js?v=202612071811"></script>
+<script src="demos1.js?v=202612071811"></script>
+<script src="demos2.js?v=202612071811"></script>
+<script src="demos3.js?v=202612071811"></script>
+<script src="presence.js?v=202612071811"></script>
+<script src="ai.js?v=202612071811"></script>
+<script src="scratch.js?v=202612071811"></script>
+<script src="timer.js?v=202612071811"></script>
 </body>
 </html>

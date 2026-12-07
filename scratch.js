@@ -22,7 +22,7 @@
       '</div>' +
       '<button type="button" class="sp-x" id="spClose" aria-label="ปิดกระดาษทด">×</button>' +
     '</div>' +
-    '<canvas id="spCanvas" aria-label="พื้นที่ทดเลข ใช้เมาส์ นิ้ว หรือปากกาเขียน"></canvas>' +
+    '<div class="sp-area" id="spArea"><canvas id="spCanvas" aria-label="พื้นที่ทดเลข ใช้เมาส์ นิ้ว หรือปากกาเขียน"></canvas></div>' +
     '<div class="sp-grip" id="spGrip" aria-hidden="true" title="ลากเพื่อย่อขยาย"></div>';
   document.body.appendChild(box);
 
@@ -45,13 +45,21 @@
   }
   function savePos() { try { localStorage.setItem(POS, JSON.stringify(pos)); } catch (e) {} }
 
-  /* ---------- canvas: ขยายตามกล่องโดยไม่ลบของที่เขียนไว้ ---------- */
-  function fit() {
-    var r = cv.getBoundingClientRect(), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
-    if (!W || !H || (cv.width >= W && cv.height >= H)) return;
-    var old = cv.width ? ctx.getImageData(0, 0, cv.width, cv.height) : null;
+  /* ---------- canvas ----------
+     ขนาดจริงของ canvas (pixel) กับขนาดที่แสดงบนจอต้องตรงกันเสมอ (แสดง = pixel / dpr) ไม่อย่างนั้นเส้นจะไม่ตรงกับปลายปากกา
+     กล่องเล็กลง canvas ไม่หด แค่ถูกบังไว้ ของที่เขียนไว้นอกกรอบจึงไม่หาย กล่องใหญ่ขึ้น canvas ขยายตาม */
+  var area = box.querySelector('#spArea');
+  function sizeCss() { cv.style.width = (cv.width / dpr) + 'px'; cv.style.height = (cv.height / dpr) + 'px'; }
+  function grow(W, H) {
+    if (cv.width >= W && cv.height >= H) return;
+    var old = cv.width && cv.height ? ctx.getImageData(0, 0, cv.width, cv.height) : null;
     cv.width = Math.max(W, cv.width); cv.height = Math.max(H, cv.height);
     if (old) ctx.putImageData(old, 0, 0);
+    sizeCss();
+  }
+  function fit() {
+    var r = area.getBoundingClientRect();
+    if (r.width && r.height) grow(Math.ceil(r.width * dpr), Math.ceil(r.height * dpr));
   }
   function store() { try { localStorage.setItem(KEY, cv.toDataURL('image/png')); } catch (e) {} }
   function restore() {
@@ -59,7 +67,7 @@
     if (!d) return;
     var img = new Image();
     img.onload = function () {
-      if (img.width > cv.width || img.height > cv.height) { var old = ctx.getImageData(0, 0, cv.width, cv.height); cv.width = Math.max(cv.width, img.width); cv.height = Math.max(cv.height, img.height); ctx.putImageData(old, 0, 0); }
+      grow(img.width, img.height);
       ctx.drawImage(img, 0, 0);
     };
     img.src = d;
