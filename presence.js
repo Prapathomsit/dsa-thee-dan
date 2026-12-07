@@ -51,6 +51,20 @@
     if (!document.hidden) { var d = now - (h.t || 0); if (d > 0 && d < 45000) h.ms += d; h.l = now; }
     h.t = now; hset(h); return h;
   }
+  // จำเวลาที่เห็นแต่ละเครื่องครั้งแรกไว้ในเครื่องนี้ด้วย เผื่อเครื่องนั้นยังเปิดเว็บเวอร์ชันเก่าที่ไม่ส่งเวลาเริ่มมา
+  // รีเฟรชแล้วจะได้ไม่กลับเป็น "เพิ่งเข้า" (ลบทิ้งถ้าไม่เห็นเครื่องนั้นเกิน 3 นาที)
+  var firstSeen = {}; try { firstSeen = JSON.parse(ls('dsa-first-seen') || '{}') || {}; } catch (e) { firstSeen = {}; }
+  function seenSince(d, sent) {
+    var now = Date.now(), f = firstSeen[d];
+    if (!f || now - f.at > 180000) f = { s: now };
+    if (typeof sent === 'number' && sent <= now + 60000 && now - sent < 86400000) f.s = sent;
+    f.at = now; firstSeen[d] = f;
+    return f.s;
+  }
+  setInterval(function () {
+    var now = Date.now(); Object.keys(firstSeen).forEach(function (k) { if (now - firstSeen[k].at > 180000) delete firstSeen[k]; });
+    ls('dsa-first-seen', JSON.stringify(firstSeen));
+  }, 15000);
   var seen = {};             // tabTopic -> {d, at, x (ciphertext), info}
   var client = null, brokerIdx = 0, timer = null, secret = '';
   var hist = {};             // เฉพาะเจ้าของเว็บ: device -> {f,l,m,v,x,info} สำรองไว้ใน localStorage dsa-hist-cache
@@ -276,7 +290,7 @@
         if (!o || !o.d || (typeof o.t === 'number' && Date.now() - o.t > 120000)) return;
         var prev = seen[t];
         var x = typeof o.x === 'string' && o.x.length < 1000 ? o.x : null;
-        var e = { d: String(o.d).slice(0, 24), at: Date.now(), since: (typeof o.s === 'number' && o.s <= Date.now() + 60000 && Date.now() - o.s < 86400000) ? o.s : (prev ? prev.since : Date.now()), x: x, info: prev && prev.x === x ? prev.info : null };
+        var e = { d: String(o.d).slice(0, 24), at: Date.now(), since: seenSince(String(o.d).slice(0, 24), o.s), x: x, info: prev && prev.x === x ? prev.info : null };
         seen[t] = e;
         openInfo(e);
       } catch (err) { return; }

@@ -48,7 +48,7 @@ h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
 <div class="how"><div><b>1 · อ่านเรื่อง</b>อ่านสั้น ๆ ดูภาพ</div><div><b>2 · เล่นตัวจำลอง</b>กดปุ่มดูมันทำงานทีละก้าว</div><div><b>3 · ตอบข้อสอบ</b>ตอบก่อน แล้วค่อยดูเฉลย</div><div><b>4 · ทบทวนข้อผิด</b>ด่านสุดท้ายมีสอบจำลอง</div></div>
 </header>
 
-<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><button type="button" id="aiBtn" class="ai-btn" aria-expanded="false" aria-controls="aiPanel">ถาม AI</button><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div><span id="online" class="online" role="status" aria-live="off" hidden></span></div><div id="navchips"></div></div></nav>
+<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><button type="button" id="aiBtn" class="ai-btn" aria-expanded="false" aria-controls="aiPanel">ถาม AI</button><button type="button" id="tmBtn" class="tm-btn ghost" aria-expanded="false" aria-controls="tmPop">จับเวลา</button><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div><span id="online" class="online" role="status" aria-live="off" hidden></span></div><div id="navchips"></div></div></nav>
 
 <main>
 <style>
@@ -203,6 +203,26 @@ input[type=range]{height:32px}
 }
 @media (max-height:500px) and (orientation:landscape){#ptext,.pbar{display:none}.prog{justify-content:flex-end;margin-bottom:2px}}
 /* online counter, top right of the sticky bar */
+.tm-btn{flex:none;min-height:30px;padding:3px 12px;border-radius:99px;font-size:13px;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tm-btn.run{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.tm-btn.run.brk{background:var(--good);border-color:var(--good)}
+.tm-pop{position:fixed;z-index:26;width:min(320px,calc(100vw - 16px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:12px}
+.tm-pop[hidden]{display:none}
+.tm-modes{display:flex;gap:6px}
+.tm-modes button{flex:1;min-height:34px;padding:4px 6px;font-size:13px;border-radius:99px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tm-modes button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.tm-big{font:700 52px/1.1 var(--mono);font-variant-numeric:tabular-nums;text-align:center;margin:12px 0 2px}
+.tm-round{text-align:center;font-size:12.5px;color:var(--mute);margin-bottom:10px}
+.tm-act{display:flex;flex-wrap:wrap;gap:6px}
+.tm-act #tmGo{flex:1 1 100%;min-height:42px;font-size:15px}
+.tm-btn.ghost:not(.run),.tm-act .ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.tm-act .ghost{flex:1;min-height:34px;font-size:12.5px}
+.tm-set{margin-top:10px;font-size:13px}
+.tm-set summary{cursor:pointer;color:var(--mute);min-height:28px}
+.tm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tm-grid label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute)}
+.tm-grid input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+.tm-note{font-size:11.5px;color:var(--mute);margin:6px 0 0}
 .ai-btn{flex:none;min-height:30px;padding:3px 12px;border-radius:99px;font-size:13px}
 #aiPanel{position:fixed;top:0;left:0;bottom:0;z-index:30;width:min(420px,100vw);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-right:1px solid var(--line);box-shadow:4px 0 24px rgba(0,0,0,.18)}
 #aiPanel[hidden]{display:none}
@@ -1154,12 +1174,13 @@ void knapsack(int step, int sumP, int sumW) {
 </main>
 <footer style="max-width:940px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:14px">สื่อการเรียนที่นักศึกษาทำเพื่อทบทวนเอง ไม่ใช่เอกสารทางการของรายวิชา ข้อที่ติดป้าย "ข้อสอบ 2023" ดัดแปลงมาจากข้อสอบปลายภาคปี 2023 ส่วนข้ออื่นเขียนใหม่ เฉลยเป็นของผู้จัดทำ อาจต่างจากเฉลยของอาจารย์ ให้ยืนยันกับผู้สอนเมื่อสงสัย</footer>
 
-<script src="quiz.js"></script>
-<script src="core.js"></script>
-<script src="demos1.js"></script>
-<script src="demos2.js"></script>
-<script src="demos3.js"></script>
-<script src="presence.js"></script>
-<script src="ai.js"></script>
+<script src="quiz.js?v=202612071757"></script>
+<script src="core.js?v=202612071757"></script>
+<script src="demos1.js?v=202612071757"></script>
+<script src="demos2.js?v=202612071757"></script>
+<script src="demos3.js?v=202612071757"></script>
+<script src="presence.js?v=202612071757"></script>
+<script src="ai.js?v=202612071757"></script>
+<script src="timer.js?v=202612071757"></script>
 </body>
 </html>
