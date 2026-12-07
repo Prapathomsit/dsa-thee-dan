@@ -174,7 +174,7 @@ $$('.quiz[data-ch]').forEach(mountChapter);
 updateProgress();
 
 /* ---------- shared tree svg ---------- */
-function ht(n){return n?1+Math.max(ht(n.l),ht(n.r)):0}
+function ht(n){return n?1+Math.max(ht(n.l),ht(n.r)):-1}
 W.ht=ht;
 W.treeSvg=function(root,small,o){
   o=o||{};
@@ -189,7 +189,7 @@ W.treeSvg=function(root,small,o){
   var s='<svg class="tsvg" viewBox="0 0 '+Wd+' '+Hd+'" style="max-width:'+Wd+'px" role="img" aria-label="ต้นไม้">';
   pts.forEach(function(p){[p.l,p.r].forEach(function(c){if(c)s+='<line class="e" x1="'+px(p)+'" y1="'+py(p)+'" x2="'+px(c)+'" y2="'+py(c)+'"/>'})});
   pts.forEach(function(p){
-    var b=ht(p.n.l)-ht(p.n.r),bad=o.bal&&Math.abs(b)>1?' bad':'',hl=(o.hl&&o.hl.indexOf(p.n.k)>=0)?' hl':'';
+    var b=ht(p.n.r)-ht(p.n.l),bad=o.bal&&Math.abs(b)>1?' bad':'',hl=(o.hl&&o.hl.indexOf(p.n.k)>=0)?' hl':'';
     s+='<circle class="n'+bad+hl+'" cx="'+px(p)+'" cy="'+py(p)+'" r="'+r+'"/>';
     s+='<text class="k" x="'+px(p)+'" y="'+(py(p)+5)+'" style="font-size:'+(small?12:14)+'px">'+p.n.k+'</text>';
     if(o.bal)s+='<text class="bv'+bad+'" x="'+px(p)+'" y="'+(py(p)+r+11)+'">'+(b>0?'+'+b:b)+'</text>';

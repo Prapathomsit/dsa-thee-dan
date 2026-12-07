@@ -32,10 +32,10 @@ function avlIns(n,k,log){
   if(!n)return {k:k,l:null,r:null};
   if(k<n.k)n.l=avlIns(n.l,k,log);else if(k>n.k)n.r=avlIns(n.r,k,log);else return n;
   var b=ht(n.l)-ht(n.r);
-  if(b>1&&k<n.l.k){log.push('node '+n.k+' เสียสมดุล (+'+b+') ซ้าย-ซ้าย → หมุนขวาที่ '+n.k);return rotR(n)}
-  if(b<-1&&k>n.r.k){log.push('node '+n.k+' เสียสมดุล ('+b+') ขวา-ขวา → หมุนซ้ายที่ '+n.k);return rotL(n)}
-  if(b>1&&k>n.l.k){log.push('node '+n.k+' เสียสมดุล (+'+b+') ซ้าย-ขวา → หมุนซ้ายที่ '+n.l.k+' แล้วหมุนขวาที่ '+n.k);n.l=rotL(n.l);return rotR(n)}
-  if(b<-1&&k<n.r.k){log.push('node '+n.k+' เสียสมดุล ('+b+') ขวา-ซ้าย → หมุนขวาที่ '+n.r.k+' แล้วหมุนซ้ายที่ '+n.k);n.r=rotR(n.r);return rotL(n)}
+  if(b>1&&k<n.l.k){log.push('node '+n.k+' bal = '+(-b)+' (หนักซ้าย) ลูกซ้ายเอียงซ้าย → หมุนขวาที่ '+n.k);return rotR(n)}
+  if(b<-1&&k>n.r.k){log.push('node '+n.k+' bal = +'+(-b)+' (หนักขวา) ลูกขวาเอียงขวา → หมุนซ้ายที่ '+n.k);return rotL(n)}
+  if(b>1&&k>n.l.k){log.push('node '+n.k+' bal = '+(-b)+' (หนักซ้าย) แต่ลูกซ้ายเอียงขวา → หมุนซ้ายที่ '+n.l.k+' แล้วหมุนขวาที่ '+n.k);n.l=rotL(n.l);return rotR(n)}
+  if(b<-1&&k<n.r.k){log.push('node '+n.k+' bal = +'+(-b)+' (หนักขวา) แต่ลูกขวาเอียงซ้าย → หมุนขวาที่ '+n.r.k+' แล้วหมุนซ้ายที่ '+n.k);n.r=rotR(n.r);return rotL(n)}
   return n;
 }
 function shapes(lo,hi){if(lo>hi)return [null];var o=[];for(var r=lo;r<=hi;r++){var L=shapes(lo,r-1),R=shapes(r+1,hi);for(var i=0;i<L.length;i++)for(var j=0;j<R.length;j++)o.push({k:r,l:L[i],r:R[j]})}return o}
