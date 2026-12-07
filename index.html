@@ -48,7 +48,7 @@ h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
 <div class="how"><div><b>1 · อ่านเรื่อง</b>อ่านสั้น ๆ ดูภาพ</div><div><b>2 · เล่นตัวจำลอง</b>กดปุ่มดูมันทำงานทีละก้าว</div><div><b>3 · ตอบข้อสอบ</b>ตอบก่อน แล้วค่อยดูเฉลย</div><div><b>4 · ทบทวนข้อผิด</b>ด่านสุดท้ายมีสอบจำลอง</div></div>
 </header>
 
-<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div><span id="online" class="online" role="status" aria-live="off" hidden></span></div><div id="navchips"></div></div></nav>
+<nav class="nav" aria-label="เมนูด่าน"><div class="in"><div class="prog"><button type="button" id="aiBtn" class="ai-btn" aria-expanded="false" aria-controls="aiPanel">ถาม AI</button><span id="ptext">ตอบถูกแล้ว 0 ข้อ</span><div class="pbar"><div id="pfill"></div></div><span id="online" class="online" role="status" aria-live="off" hidden></span></div><div id="navchips"></div></div></nav>
 
 <main>
 <style>
@@ -203,6 +203,36 @@ input[type=range]{height:32px}
 }
 @media (max-height:500px) and (orientation:landscape){#ptext,.pbar{display:none}.prog{justify-content:flex-end;margin-bottom:2px}}
 /* online counter, top right of the sticky bar */
+.ai-btn{flex:none;min-height:30px;padding:3px 12px;border-radius:99px;font-size:13px}
+#aiPanel{position:fixed;top:0;left:0;bottom:0;z-index:30;width:min(420px,100vw);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-right:1px solid var(--line);box-shadow:4px 0 24px rgba(0,0,0,.18)}
+#aiPanel[hidden]{display:none}
+.ai-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ai-sub{font-size:12px;color:var(--mute)}
+.ai-x{margin-left:auto;background:transparent;color:var(--mute);border:1px solid var(--line);min-width:34px;min-height:34px;padding:0;border-radius:8px}
+.ai-setup{padding:14px;overflow:auto;font-size:14px}
+.ai-setup ol{padding-left:20px;margin:8px 0}
+.ai-note{font-size:12.5px;color:var(--mute)}
+.ai-row{display:flex;gap:8px;align-items:center}
+.ai-row input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.ai-log{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ai-log[hidden]{display:none}
+.ai-msg{padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.65;max-width:92%;overflow-wrap:anywhere}
+.ai-msg.me{align-self:flex-end;background:var(--accent);color:var(--on)}
+.ai-msg.bot{align-self:flex-start;background:var(--soft)}
+.ai-msg.err{align-self:flex-start;background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.ai-msg pre.code{font-size:12.5px;margin:6px 0;overflow-x:auto}
+.ai-thumb{display:block;max-width:100%;border-radius:8px;margin-bottom:6px}
+.ai-shot{position:relative;padding:0 14px}
+.ai-shot[hidden]{display:none}
+.ai-shot img{display:block;max-height:110px;max-width:100%;border:1px solid var(--line);border-radius:8px}
+.ai-shot .ai-x{position:absolute;top:4px;left:18px;margin:0;background:var(--card)}
+.ai-form{padding:10px 14px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ai-form[hidden]{display:none}
+.ai-form textarea{width:100%;box-sizing:border-box;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+.ai-form .ai-row button{flex:1}
+.ai-foot{display:flex;justify-content:space-between}
+.ai-link{background:none;border:0;color:var(--mute);font-size:12.5px;padding:2px 0;min-height:0;text-decoration:underline}
+@media (min-width:1100px){body.ai-open{padding-left:420px}}
 .online{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;white-space:nowrap}
 .online[hidden]{display:none}
 .online i{width:8px;height:8px;border-radius:50%;background:var(--good)}
@@ -1103,5 +1133,6 @@ void knapsack(int step, int sumP, int sumW) {
 <script src="demos2.js"></script>
 <script src="demos3.js"></script>
 <script src="presence.js"></script>
+<script src="ai.js"></script>
 </body>
 </html>
