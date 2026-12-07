@@ -59,8 +59,8 @@
       if (!s) { delete seen[t]; render(); return; }           // แท็บนั้นปิดแล้ว (Last Will)
       try {
         var o = JSON.parse(s);
-        // สถานะที่ค้างอยู่นานมาก (เช่น Last Will หาย) ไม่นับ เผื่อนาฬิกาเครื่องต่างกันได้ถึง 10 นาที
-        if (o && o.d && !(typeof o.t === 'number' && Date.now() - o.t > 600000)) seen[t] = { d: String(o.d).slice(0, 24), at: Date.now() };
+        // เครื่องที่ออนไลน์ส่งสถานะทุก 20 วินาที สถานะที่เก่ากว่า 2 นาทีคือของที่ค้าง ไม่นับ (เผื่อนาฬิกาเครื่องต่างกันได้บ้าง)
+        if (o && o.d && !(typeof o.t === 'number' && Date.now() - o.t > 120000)) seen[t] = { d: String(o.d).slice(0, 24), at: Date.now() };
       } catch (e) { return; }
       render();
     });
@@ -68,10 +68,15 @@
     client.on('error', function () { /* reconnect handles it */ });
   }
 
-  // ปิดแท็บแบบปกติ: ลบสถานะทันที ไม่ต้องรอ Last Will
+  // ปิดแท็บ: ส่งสถานะว่างทันที แต่ไม่เรียก end()
+  // ถ้าเรียก end() ระบบจะส่ง DISCONNECT แบบปกติ broker จึงไม่ส่ง Last Will และถ้าข้อความว่างยังส่งไม่ทัน สถานะเก่าจะค้าง
+  // ปล่อยให้ socket ขาดไปพร้อมหน้าเว็บ broker จะส่ง Last Will (สถานะว่าง) ให้เองอีกชั้น
   window.addEventListener('pagehide', function () {
-    try { if (client && client.connected) { client.publish(topic, '', { retain: true, qos: 0 }); client.end(true); } } catch (e) {}
+    try { if (client && client.connected) client.publish(topic, '', { retain: true, qos: 0 }); } catch (e) {}
+    clearInterval(timer);
   });
+  // ซ่อนแท็บนานบนมือถือ browser อาจหยุด JS: ส่งสถานะใหม่ทันทีเมื่อกลับมา
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { beat(); render(); } });
   // Safari เก็บหน้าไว้ใน back/forward cache กลับมาแล้วต้องต่อใหม่
   window.addEventListener('pageshow', function (e) { if (e.persisted && window.mqtt) { seen = {}; connect(); } });
 
