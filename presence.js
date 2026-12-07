@@ -28,6 +28,10 @@
 
   var device = ls('dsa-device'); if (!device) { device = rid(); ls('dsa-device', device); }
   var tab = rid();
+  // เวลาที่เริ่มเปิดเว็บในแท็บนี้ เก็บใน sessionStorage จึงไม่หายตอนกดรีเฟรช และส่งไปกับสถานะ
+  // เครื่องที่รีเฟรช (รวมเครื่องเจ้าของเว็บ) จะได้รู้ว่าแต่ละคนอยู่มากี่นาทีแล้ว
+  var since = 0; try { since = +sessionStorage.getItem('dsa-since') || 0; } catch (e) {}
+  if (!since || Date.now() - since > 86400000) { since = Date.now(); try { sessionStorage.setItem('dsa-since', String(since)); } catch (e) {} }
   var topic = ROOT + tab;
   var seen = {};             // tabTopic -> {d, at, x (ciphertext), info}
   var client = null, brokerIdx = 0, timer = null, secret = '';
@@ -119,7 +123,7 @@
       d.tabs++; d.since = Math.min(d.since, s.since); if (s.x) d.x = true;
       if (s.info) d.info = s.info;
     });
-    if (!devs[device]) devs[device] = { tabs: 1, since: Date.now(), info: { n: ls('dsa-nick') || '' }, self: true };
+    if (!devs[device]) devs[device] = { tabs: 1, since: since, info: { n: ls('dsa-nick') || '' }, self: true };
     else { devs[device].self = true; if (!devs[device].info) devs[device].info = { n: ls('dsa-nick') || '' }; }
     return devs;
   }
@@ -166,7 +170,7 @@
   }
 
   /* ---------- MQTT ---------- */
-  function payload() { var o = { d: device, t: Date.now() }; if (secret) o.x = secret; return JSON.stringify(o); }
+  function payload() { var o = { d: device, t: Date.now(), s: since }; if (secret) o.x = secret; return JSON.stringify(o); }
   function beat() { if (client && client.connected) client.publish(topic, payload(), { retain: true, qos: 0 }); }
   function connect() {
     var url = BROKERS[brokerIdx];
@@ -193,7 +197,7 @@
         if (!o || !o.d || (typeof o.t === 'number' && Date.now() - o.t > 120000)) return;
         var prev = seen[t];
         var x = typeof o.x === 'string' && o.x.length < 1000 ? o.x : null;
-        var e = { d: String(o.d).slice(0, 24), at: Date.now(), since: prev ? prev.since : Date.now(), x: x, info: prev && prev.x === x ? prev.info : null };
+        var e = { d: String(o.d).slice(0, 24), at: Date.now(), since: (typeof o.s === 'number' && o.s <= Date.now() + 60000 && Date.now() - o.s < 86400000) ? o.s : (prev ? prev.since : Date.now()), x: x, info: prev && prev.x === x ? prev.info : null };
         seen[t] = e;
         openInfo(e);
       } catch (err) { return; }
